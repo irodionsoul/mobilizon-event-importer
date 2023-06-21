@@ -1,0 +1,55 @@
+extends ../index.pug
+
+block content
+    if !event
+        div.bg-red-100.border.border-red-400.text-red-700.px-4.py-3.rounded 
+            p Event not found
+    else
+        if event.url
+            a(href=event.url)
+                h1.text-4xl.font-bold #{event.name}
+        else
+            h1.text-4xl.font-bold #{event.name}
+        div.flex.justify-around.gap-4.mt-4.bg-slate-200.dark_bg-slate-700.dark_text-white
+            div.bg-white.p-5.dark_bg-slate-500
+                h2.text-2xl Détails
+
+                article.prose.lg_prose-xl.dark_prose-invert !{event.description}
+            div.flex.flex-col.gap-3.max-w-xs
+                if event.image
+                    img(src=event.image, alt="").w-100.h-auto
+                div.bg-white.p-5.dark_bg-slate-500
+                    if sameDay(event.startDate, event.endDate)
+                        span
+                        | Le 
+                        span=dayFormat(event.startDate) 
+                        |  de 
+                        span=timeFormat(event.startDate) 
+                        |  à 
+                        span=timeFormat(event.endDate)
+                    else
+                        time=dateFormat(event.startDate)
+                        span 
+                        | au 
+                        time=dateFormat(event.endDate)
+                if event.location
+                    div.bg-white.p-5.dark_bg-slate-500
+                        address
+                            | #{event.location.name}
+                            br
+                            if event.location.address
+                                | #{event.location.address.streetAddress}
+                                br
+                                | #{event.location.address.postalCode} #{event.location.address.addressLocality}
+                if event.organizer
+                    div.bg-white.p-5.dark_bg-slate-500
+                        a(href=event.organizer.url).flex.items-center.gap-2
+                            img(src=event.image, alt='').w-16
+                            b #{event.organizer.name}
+                if event.tags && event.tags.length > 0
+                    div.bg-white.p-5.dark_bg-slate-500
+                        ul
+                        each tag in event.tags
+                            li= tag
+        pre.whitespace-normal.mt-6 #{JSON.stringify(event)}
+    

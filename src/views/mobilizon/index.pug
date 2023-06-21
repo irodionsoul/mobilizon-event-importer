@@ -1,0 +1,10 @@
+extends ../index.pug
+
+block content
+    h1.text-4xl Federated identity
+    form(method='POST', action="oauth/apps").mt-8.max-w-md
+        label(for='federated_identity')
+            span.text-gray-700 Federated identity
+            div.flex.gap-2
+                input(name='federated_identity', id='federated_identity', required).mt-1.block.w-full.rounded-md.border-gray-300.shadow-sm.focus_border-indigo-300.focus_ring.focus_ring-indigo-200.focus_ring-opacity-50
+                button(type='submit').bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400 Send

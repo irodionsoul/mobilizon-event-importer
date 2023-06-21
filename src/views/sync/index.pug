@@ -1,0 +1,12 @@
+extends ../index.pug
+
+block content
+  ul.my-6
+    each sync in syncs
+      li
+        p.text-lg #{sync.source.name}
+        a(href=source.url, target='_blank').text-sm.text-gray #{source.url}
+        p.text-lg #{sync.destination.name}
+        p #{sync.destination.type}
+  p
+    a(href='/sync/new') Add new sync

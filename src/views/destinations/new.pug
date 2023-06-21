@@ -1,0 +1,12 @@
+extends ../index.pug
+
+block content
+    p= total
+    each membership in memberships
+      li.text-lg.flex.gap-2.my-4
+        img(src=membership.parent.avatar.url,height=50,width=50).w-12.h-12.rounded-full
+        div
+          p.font-bold= membership.parent.name
+          p.text-sm @#{membership.parent.preferredUsername}
+          p= membership.role
+          p !{membership.parent.summary}

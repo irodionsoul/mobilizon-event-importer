@@ -1,0 +1,37 @@
+doctype html
+html(lang='fr')
+  head
+    title 
+      block title
+      | #{title}
+    block scripts
+    link(rel='stylesheet' href='/output.css')
+    block head
+  body.bg-white.dark_bg-slate-900.text-slate-500.dark_text-slate-400
+    nav.mx-auto.sticky.w-full.bg-white_95
+      ul.container.mx-auto.flex.gap-3.items-center.text-xl
+        li
+          a(href="/").text-slate-900.dark_text-white.font-bold Mobilizon importer service
+        li
+          a(href='/sources') Sources
+        li
+          a(href='/destinations') Destinations
+        li
+          a(href='/syncs') Synchronisations
+
+      if user
+        div.flex.gap-2
+          img(src=user.avatar,height=50,width=50).w-12.h-12.rounded-full.mx-auto
+          p
+            span.text-slate-900.font-semibold.dark_text-white #{user.name}
+            br
+            span.text-sm.text-slate-700.dark_text-slate-500 @#{user.username}
+      block nav
+    .container.mx-auto.mt-6
+      block content
+    .container.mx-auto
+      block footer
+        p 
+          | --
+          br
+          | 2023 The Mobilizon contributors

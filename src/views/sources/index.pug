@@ -1,0 +1,15 @@
+extends ../index.pug
+
+block title 
+  | Sources
+
+block content
+  ul.my-6
+    each source in sources
+      li.flex.gap-2
+        img(src=source.image, alt="").w-36.h-auto
+        div
+          p.text-lg.font-bold #{source.name}
+          a(href=source.url, target='_blank').text-sm.text-gray #{source.url}
+  p
+    a(href='/crawl') Add new source

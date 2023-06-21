@@ -1,0 +1,17 @@
+extends index.pug
+
+block content
+    h1.text-4xl Home
+    main.mt-8.max-w-md
+        if user
+          p #{JSON.stringify(user)}
+        else
+          p Hello, try 
+            a(href='/mobilizon/oauth') logging in with Mobilizon
+        p
+          a(href='/facebook/login') Connect to Facebook
+        ul
+          each connection in connections
+            li #{JSON.stringify(connection)}
+        p
+          a(href='/crawl') Add new source

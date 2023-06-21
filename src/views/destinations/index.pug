@@ -1,0 +1,9 @@
+extends ../index.pug
+
+block content
+  ul.my-6
+    each destination in destinations
+      li
+        p.text-lg #{destination.name}
+  p
+    a(href='/destinations/new') Add new destination
