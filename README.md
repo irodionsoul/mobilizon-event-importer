@@ -7,6 +7,7 @@ Supported sources:
 - Meetup
 - Eventbrite
 - Any platform providing Schema.org JSON-LD metadata
+- ICS feeds
 
 Supported destinations:
 - Mobilizon
