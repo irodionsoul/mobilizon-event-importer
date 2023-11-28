@@ -11,6 +11,7 @@ import { ILoggedUser } from "./mobilizon/interfaces/loggedUser.js";
 import { IEvent } from "../models/event.js";
 import { TypeNamed } from "./mobilizon/interfaces/typename.js";
 import { MobilizonOAuthApplicationToken } from "../models/mobilizon_oauth_application.model.js";
+import { httpProtocol } from "../router.js";
 
 export interface Application {
   client_id: string;
@@ -45,7 +46,7 @@ export async function registerApplication(
   console.debug("data", data.toString());
 
   try {
-    const res = await fetch(`http://${host}/apps`, {
+    const res = await fetch(`${httpProtocol()}://${host}/apps`, {
       method: "POST",
       body: data,
       headers: {

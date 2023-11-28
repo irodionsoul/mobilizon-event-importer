@@ -26,7 +26,8 @@ export class Schema implements Importer {
   }
 
   protected convertEvent(element: any, url: string): IEvent | null {
-    console.debug('Converting event', element)
+    console.debug('Converting event', element);
+    if (!element) return null;
     return {
       ...element,
       eventStatus: (element["eventStatus"] ?? "").slice(19),

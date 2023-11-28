@@ -4,6 +4,7 @@ import type { Variables } from "graphql-request";
 import { ClientError } from "graphql-request";
 import { MobilizonOAuthApplicationToken } from "../../../models/mobilizon_oauth_application.model.js";
 import { REFRESH_TOKEN } from "./auth.js";
+import { httpProtocol } from "../../../router.js";
 
 export declare class AbsintheGraphQLError extends GraphQLError {
   field?: string;
@@ -19,7 +20,7 @@ export async function graphQLQuery<T, V = any>(
   query: string,
   variables: V | undefined = undefined
 ): Promise<T> {
-  const endpoint = `http://${host}/api`;
+  const endpoint = `${httpProtocol()}://${host}/api`;
   const client = new GraphQLClient(endpoint, {
     headers: {
       authorization: `Bearer ${authToken.accessToken}`,

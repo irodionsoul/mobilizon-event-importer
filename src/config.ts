@@ -1,3 +1,4 @@
 export const config = {
-    API_PORT: process.env.API_PORT || 3000
+    PORT: process.env.PORT || 3000,
+    WEB_PORT: process.env.WEB_PORT || 443
   }

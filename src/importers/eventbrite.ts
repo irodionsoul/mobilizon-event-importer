@@ -12,7 +12,9 @@ export class EventBrite extends Schema {
     if (event) {
       console.debug("Improving Eventbrite event description");
       event.description =
-        dom(".event-details__main:last-child .event-details__section-title + div").html() ?? event.description;
+        dom(
+          ".event-details__main:last-child .event-details__section-title + div"
+        ).html() ?? event.description;
 
       const tags: string[] = [];
       dom(".event-details__section-title + ul li.tags-item").each((_i, tag) => {
@@ -35,12 +37,29 @@ export class EventBrite extends Schema {
     const groupPageBody = await (await downloadURL(url)).text();
     const groupPageDom = parseHTML(groupPageBody);
     const jsonLD = jsonLDBlocks(groupPageDom).flat();
-    const organization = jsonLD.find(elem => elem['@type'] === 'Organization');
-    const eventElementUrls = jsonLD.filter(elem => elem['@type'] === 'Event').map(event => event.url);
-    if (groupPageDom('.organizer-profile__section').toArray().length === 0) {
-      throw 'URL is not a group page'
+    const organization = jsonLD.find(
+      (elem) => elem["@type"] === "Organization"
+    );
+    const eventElementUrls = jsonLD
+      .filter((elem) => elem["@type"] === "Event")
+      .map((event) => event.url);
+    if (groupPageDom(".organizer-profile__section").toArray().length === 0) {
+      throw "URL is not a group page";
     }
-    const result = await Promise.all([...new Set(eventElementUrls)].map(async url => (await this.importEvent(url)).result).filter(async url => (await url) !== null)) as IEvent[]
-    return Promise.resolve({ result: { events: result.filter(event => event), name: organization?.name ?? 'Unknown organizer', url }, body: groupPageBody })
+    const result = (await Promise.all(
+      [...new Set(eventElementUrls)]
+        .map(async (url) => (await this.importEvent(url)).result)
+        .filter(async (url) => (await url) !== null)
+    )) as IEvent[];
+    return Promise.resolve({
+      result: {
+        events: result.filter((event) => event),
+        name: organization?.name ?? "Unknown organizer",
+        url,
+        image: organization?.logo,
+        description: organization?.description,
+      },
+      body: groupPageBody,
+    });
   }
 }

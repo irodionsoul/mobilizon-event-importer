@@ -4,7 +4,7 @@ import { MobilizonOAuthApplication, MobilizonOAuthApplicationToken } from "../mo
 import { registerApplication, userInfo } from "../services/mobilizon.js";
 import { downloadURL } from "../utils/http.js";
 import { User } from "../models/user.js";
-import { endpointUrl } from "../router.js";
+import { endpointUrl, httpProtocol } from "../router.js";
 
 const MobilizonOAuthController = Router();
 
@@ -53,7 +53,7 @@ MobilizonOAuthController.post("/apps", async (req, res) => {
       secret: application.client_secret,
     },
     auth: {
-      tokenHost: `http://${domain}`,
+      tokenHost: `${httpProtocol()}://${domain}`,
       tokenPath: `/oauth/token`
     },
   };
@@ -92,7 +92,7 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
   try {
     console.debug('getting token', tokenParams)
 
-    const result = await downloadURL(`http://${application.hostname}/oauth/token`, {
+    const result = await downloadURL(`${httpProtocol()}://${application.hostname}/oauth/token`, {
       method: 'POST',
       body: JSON.stringify({
         ...tokenParams,
