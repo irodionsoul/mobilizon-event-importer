@@ -12,7 +12,7 @@ block content
           input.peer(
             type="checkbox",
             name="destinations",
-            value=new URLSearchParams({ destinationType: "MBZ_DESTINATION", url: profile.url, name: profile.name || profile.preferredUsername, imageUrl: profile.avatar ? profile.avatar.url : null }).toString()
+            value=new URLSearchParams({ destinationType: "MBZ_DESTINATION", url: profile.url, name: profile.name || profile.preferredUsername, imageUrl: profile.avatar ? (profile.avatar.url || null) : null }).toString()
           )
           .flex.gap-2.items-center.peer-checked_bg-mbz-yellow-alt-400.p-1.bg-mbz-yellow-alt-100.flex-1.rounded
             if profile.avatar
@@ -32,7 +32,7 @@ block content
           input.peer(
             type="checkbox",
             name="destinations",
-            value=new URLSearchParams({ destinationType: "MBZ_DESTINATION", url: membership.parent.url, name: membership.parent.name || membership.parent.preferredUsername, imageUrl: membership.parent.avatar ? membership.parent.avatar.url : null }).toString()
+            value=new URLSearchParams({ destinationType: "MBZ_DESTINATION", url: membership.parent.url, name: membership.parent.name || membership.parent.preferredUsername, imageUrl: membership.parent.avatar ? (membership.parent.avatar.url || null) : null }).toString()
           )
           .flex.gap-2.items-center.peer-checked_bg-mbz-yellow-alt-400.p-1.bg-mbz-yellow-alt-100.flex-1.rounded
             if membership.parent.avatar
