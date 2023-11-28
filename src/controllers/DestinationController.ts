@@ -94,7 +94,11 @@ DestinationController.post(
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const destinationsData = convertDestinations(req.body.destinations);
+    let destinationsStrings = req.body.destinations;
+    if (!Array.isArray(destinationsStrings)) {
+      destinationsStrings = [destinationsStrings];
+    }
+    const destinationsData = convertDestinations(destinationsStrings);
 
     try {
       const result = await sequelize.transaction(async (transaction) => {
