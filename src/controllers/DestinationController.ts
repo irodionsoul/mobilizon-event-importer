@@ -126,7 +126,10 @@ const convertDestinations = (
     const destinationType = destinationsParams.get("destinationType") as DESTINATION_TYPES;
     const url = destinationsParams.get("url") as string;
     const name = destinationsParams.get("name") as string;
-    const imageUrl = destinationsParams.get("imageUrl") ?? null;
+    let imageUrl = destinationsParams.get("imageUrl") ?? null;
+    if (['null', 'undefined', null].includes(imageUrl)) {
+      imageUrl = null;
+    }
     return { type: destinationType, targetUrl: url, name, imageUrl };
   });
 };

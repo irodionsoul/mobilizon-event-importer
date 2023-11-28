@@ -65,11 +65,16 @@ SourceController.post(
       return res.status(400).json({ errors: errors.array() });
     }
 
+    let imageUrl = req.body.image;
+    if (['null', 'undefined', null].includes(imageUrl)) {
+      imageUrl = null;
+    }
+
     const syncSource = new SyncSource({
       url: req.body.url,
       name: req.body.name,
       sourceType: req.body.sourceType,
-      image: req.body.image,
+      image: imageUrl,
       userId: user.id,
     });
     syncSource.save();
