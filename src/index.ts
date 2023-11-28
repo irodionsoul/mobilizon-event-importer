@@ -1,6 +1,6 @@
 import "dotenv/config";
 import cors from "cors";
-import express, { Application, Request, Response } from "express";
+import express, { Application, NextFunction, Request, Response } from "express";
 import { config } from "./config.js";
 import { ExceptionsHandler } from "./middlewares/exceptions.handler.js";
 import { UnknownRoutesHandler } from "./middlewares/unknownRoutes.handler.js";
@@ -15,52 +15,37 @@ import {
 import path from "path";
 import bodyParser from "body-parser";
 import { fileURLToPath } from "url";
-import { Sequelize } from "sequelize-typescript";
-import {
-  Destination,
-  FacebookUser,
-  MobilizonOAuthApplication,
-  MobilizonOAuthApplicationToken,
-  SyncRelation,
-  SyncSource,
-  WebHook,
-} from "./models/index.js";
 import session from "express-session";
-import { IUser, User } from "./models/user.js";
+import { IUser } from "./models/user.js";
 import pug from "pug";
 import clip from "text-clipper";
+import sessionFileStore from "session-file-store";
+import { sequelize } from "./db.js";
+import flash from "express-flash-message";
+import { I18n, type Replacements } from "i18n";
+import { SyncScheduler } from "./schedulers/SyncScheduler.js";
+import { FacebookUserSession } from "./services/facebook.js";
+import { Destination, SyncRelation, SyncSource } from "./models/index.js";
+
+const FileStore = sessionFileStore(session);
 
 const __filename = fileURLToPath(import.meta.url);
 
 const __dirname = path.dirname(__filename);
 
-const sequelize = new Sequelize({
-  database: "import_mbz_dev",
-  dialect: "sqlite",
-  username: "root",
-  password: "",
-  storage: "db/import_mbz_dev.db",
-  models: [
-    Destination,
-    FacebookUser,
-    MobilizonOAuthApplication,
-    MobilizonOAuthApplicationToken,
-    SyncSource,
-    SyncRelation,
-    User,
-    WebHook,
-  ], // or [Player, Team],
+console.log("locale dir", path.join(__dirname, "locales"));
+
+const i18n = new I18n({
+  locales: ["en", "fr"],
+  directory: path.join(__dirname, "locales"),
 });
+
+sequelize.authenticate();
 
 declare module "express-session" {
   interface SessionData {
     user: IUser;
-    fbUser: {
-      id: string;
-      name: string;
-      email: string;
-      access_token: string;
-    };
+    fbUser: FacebookUserSession;
   }
 }
 
@@ -69,13 +54,23 @@ declare module "express-session" {
  */
 const app: Application = express();
 
-app.use(express.static(path.join(__dirname, "../dist")));
+const facebookEnabled = Boolean(process.env.FB_ENABLED);
+
+console.log("static path", path.join(__dirname, "../"));
+app.use(express.static(path.join(__dirname, "../")));
 
 app.use(
   session({
-    resave: false,
+    resave: true,
     saveUninitialized: true,
     secret: "yolo",
+    store: new FileStore({}),
+  })
+);
+
+app.use(
+  flash({
+    sessionKeyName: "express-flash-message",
   })
 );
 
@@ -140,6 +135,27 @@ app.locals.clip = (text: string, length = 140): string => {
   return clip.default(text, length, { html: true });
 };
 
+app.locals.facebookEnabled = facebookEnabled;
+
+app.use(i18n.init);
+app.use(function (req: Request, res: Response, next: NextFunction) {
+  // express helper for natively supported engines
+  // @ts-ignore
+  res.locals.__ = res.__ = function () {
+    // @ts-ignore
+    return i18n.__.apply(req, arguments);
+  };
+
+  next();
+});
+
+app.locals.templatedTitle = function () {
+  const key = Array.from(arguments).shift() as string;
+  return `${i18n.__.apply(null, [arguments[0], arguments as unknown as Replacements])} - ${i18n.__(
+    "Mobilizon importer service"
+  )}`;
+};
+
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "pug");
 app.engine("pug", pug.renderFile);
@@ -150,9 +166,16 @@ app.engine("pug", pug.renderFile);
  */
 app.use(cors());
 
+app.use((req: Request, res: Response, next: NextFunction) => {
+  res.locals.user = req.session.user;
+  next();
+});
+
 app.use("/crawl", CrawlController);
 app.use("/mobilizon/oauth", MobilizonOAuthController);
-app.use("/facebook", FacebookController);
+if (facebookEnabled) {
+  app.use("/facebook", FacebookController);
+}
 app.use("/syncs", SyncController);
 app.use("/sources", SourceController);
 app.use("/destinations", DestinationController);
@@ -160,19 +183,46 @@ app.use("/destinations", DestinationController);
 /**
  * Homepage (uniquement necessaire pour cette demo)
  */
-app.get("/", (req: Request, res: Response) =>
-  res.render("home", {
+app.get("/", async (req: Request, res: Response) => {
+  console.debug("home session", req.session);
+
+  if (req.session.user?.id) {
+    const syncs = await SyncRelation.findAll({
+      include: [
+        {
+          model: Destination,
+          as: "destination",
+          required: true,
+        },
+        {
+          model: SyncSource,
+          as: "source",
+          required: true,
+        },
+      ],
+      where: {
+        "$destination.userId$": req.session.user.id,
+        "$source.userId$": req.session.user.id,
+      },
+    });
+    return res.render("sync/index", { syncs });
+  }
+
+  return res.render("home", {
     title: "Mobilizon importer service",
     message: "Hello there!",
-    user: req.session.user,
     connections: [req.session.fbUser],
-  })
-);
+  });
+});
 
 /**
  * Pour toutes les autres routes non définies, on retourne une erreur
  */
 app.all("*", UnknownRoutesHandler);
+
+SyncScheduler.Instance.enable();
+
+SyncScheduler.Instance.execute();
 
 /**
  * Gestion des erreurs

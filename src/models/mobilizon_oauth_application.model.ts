@@ -1,21 +1,21 @@
-import { Table, Column, Model, HasMany, ForeignKey, BelongsTo, CreatedAt, UpdatedAt } from 'sequelize-typescript';
+import { Table, Column, Model, HasMany, ForeignKey, BelongsTo, CreatedAt, UpdatedAt, DataType } from 'sequelize-typescript';
 import { User } from './user.js';
 
 @Table({ tableName: 'mbz_oauth_applications' })
 export class MobilizonOAuthApplication extends Model {
-  @Column
+  @Column(DataType.STRING)
   declare name: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare hostname: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare client_id: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare client_secret: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare scopes: string;
 
   @CreatedAt
@@ -30,16 +30,16 @@ export class MobilizonOAuthApplication extends Model {
 
 @Table({ tableName: 'mbz_oauth_application_tokens' })
 export class MobilizonOAuthApplicationToken extends Model {
-  @Column
+  @Column(DataType.STRING)
   declare federatedIdentity: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare accessToken: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare refreshToken: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare scopes: string;
 
   @CreatedAt
@@ -49,14 +49,14 @@ export class MobilizonOAuthApplicationToken extends Model {
   declare updatedAt: Date;
 
   @ForeignKey(() => MobilizonOAuthApplication)
-  @Column
+  @Column(DataType.INTEGER)
   declare appId: number;
 
   @BelongsTo(() => MobilizonOAuthApplication, 'appId')
   declare app: MobilizonOAuthApplication;
 
   @ForeignKey(() => User)
-  @Column
+  @Column(DataType.INTEGER)
   declare userId: number;
 
   @BelongsTo(() => User, 'userId')

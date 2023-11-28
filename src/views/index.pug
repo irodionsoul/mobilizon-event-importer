@@ -1,37 +1,68 @@
 doctype html
-html(lang='fr')
+html.h-full(lang="fr")
   head
-    title 
+    meta(name="viewport", content="width=device-width, initial-scale=1")
+    meta(charset="utf-8")
+    title
       block title
-      | #{title}
+      | #{ title }
     block scripts
-    link(rel='stylesheet' href='/output.css')
+    link(rel="stylesheet", href="/output.css")
     block head
-  body.bg-white.dark_bg-slate-900.text-slate-500.dark_text-slate-400
-    nav.mx-auto.sticky.w-full.bg-white_95
-      ul.container.mx-auto.flex.gap-3.items-center.text-xl
+  body.bg-white.dark_bg-slate-900.text-slate-500.dark_text-slate-400.h-full.flex.flex-col
+    nav.container.justify-between.flex.mx-auto.sticky.w-full.bg-white_95.pt-2
+      ul.flex.gap-3.items-center.text-xl
         li
-          a(href="/").text-slate-900.dark_text-white.font-bold Mobilizon importer service
-        li
-          a(href='/sources') Sources
-        li
-          a(href='/destinations') Destinations
-        li
-          a(href='/syncs') Synchronisations
+          a.text-slate-900.dark_text-white.font-bold(href="/") #{ __('Mobilizon importer service') }
+        if user
+          li
+            a(href="/sources") #{ __('Sources') }
+          li
+            a(href="/destinations") #{ __('Destinations') }
+        if facebookEnabled
+          li
+            a(href="/facebook") #{ __('Facebook') }
 
       if user
-        div.flex.gap-2
-          img(src=user.avatar,height=50,width=50).w-12.h-12.rounded-full.mx-auto
-          p
-            span.text-slate-900.font-semibold.dark_text-white #{user.name}
-            br
-            span.text-sm.text-slate-700.dark_text-slate-500 @#{user.username}
+        .flex.gap-2
+          if user.avatar
+            img.w-10.h-10.rounded-full.mx-auto(
+              src=user.avatar,
+              height=50,
+              width=50
+            )
+          div
+            p.text-slate-900.font-semibold.dark_text-white #{ user.name }
+            p.leading-3.text-sm.text-slate-700.dark_text-slate-500 @#{ user.username }
       block nav
-    .container.mx-auto.mt-6
-      block content
-    .container.mx-auto
+    .container.mx-auto.mt-6.flex-1
+      block flash
+        - let successMessages = getFlashMessages("success");
+        - let warningMessages = getFlashMessages("warning");
+        - let errorMessages = getFlashMessages("error");
+        if successMessages.length > 0
+          ul
+            each message in successMessages
+              li.p-4.mb-4.text-sm.text-green-800.rounded-lg.bg-green-50.dark_bg-gray-800.dark_text-green-400(
+                role="alert"
+              )= message
+        if warningMessages.length > 0
+          ul
+            each message in warningMessages
+              li.p-4.mb-4.text-sm.text-yellow-800.rounded-lg.bg-yellow-50.dark_bg-gray-800.dark_text-yellow-400(
+                role="alert"
+              )= message
+        if errorMessages.length > 0
+          ul
+            each message in errorMessages
+              li.p-4.mb-4.text-sm.text-red-800.rounded-lg.bg-red-50.dark_bg-gray-800.dark_text-red-400(
+                role="alert"
+              )= message
+      main
+        block content
+    footer.shrink-0.h-20.bg-amber-100
       block footer
-        p 
+        .container.mx-auto
           | --
           br
-          | 2023 The Mobilizon contributors
+          | #{ __('{{year}} The Mobilizon contributors', { year: 2023 }) }

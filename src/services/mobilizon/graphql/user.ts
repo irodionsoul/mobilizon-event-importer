@@ -1,5 +1,5 @@
 import { gql } from "graphql-request";
-export const loggedUserInfo = gql`
+export const LOGGED_USER_INFO = gql`
   query LoggedUser {
     loggedUser {
       id
@@ -10,6 +10,24 @@ export const loggedUserInfo = gql`
         }
         preferredUsername
         name
+      }
+    }
+  }
+`;
+
+
+export const LOGGED_USER_PROFILES = gql`
+  query LoggedUserProfiles {
+    loggedUser {
+      id
+      actors {
+        avatar {
+          url
+        }
+        preferredUsername
+        name
+        url
+        summary
       }
     }
   }

@@ -1,4 +1,4 @@
-import { Table, Column, Model, HasMany, ForeignKey, BelongsTo, BelongsToMany, CreatedAt, UpdatedAt, PrimaryKey } from 'sequelize-typescript';
+import { Table, Column, Model, HasMany, ForeignKey, BelongsTo, BelongsToMany, CreatedAt, UpdatedAt, PrimaryKey, DataType, Unique, AllowNull, Index } from 'sequelize-typescript';
 import { User } from './user.js';
 import { Destination } from './destination.js';
 
@@ -10,19 +10,23 @@ export enum SOURCE_TYPES {
   FB_SOURCE = 'FB_SOURCE'
 }
 
+export enum DESTINATION_TYPES {
+  MBZ_DESTINATION = 'MBZ_DESTINATION',
+  WEBHOOK_DESTINATION = 'WEBHOOK_DESTINATION'
+}
+
 @Table({ tableName: 'sync_sources' })
 export class SyncSource extends Model {
-  @PrimaryKey
-  @Column
+  @Column(DataType.STRING)
   declare url: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare name: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare image: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare sourceType: string;
 
   @CreatedAt
@@ -31,17 +35,17 @@ export class SyncSource extends Model {
   @UpdatedAt
   declare updatedAt: Date;
 
-  @Column
+  @Column(DataType.DATE)
   declare lastCrawledAt: Date;
 
-  @Column
+  @Column(DataType.STRING)
   declare lastCrawlErrorMessage: string;
 
   @HasMany(() => SyncRelation, 'sourceId')
   declare syncRelations: SyncRelation[];
 
   @ForeignKey(() => User)
-  @Column
+  @Column(DataType.INTEGER)
   declare userId: number;
 
   @BelongsTo(() => User, 'userId')
@@ -53,20 +57,25 @@ export class SyncRelation extends Model {
   @BelongsTo(() => SyncSource, 'sourceId')
   declare source: SyncSource;
 
+  @AllowNull(false)
+  @Index({
+    name: 'sync_relations_source_id_destination_id',
+    unique: true
+  })
   @ForeignKey(() => SyncSource)
-  @PrimaryKey
-  @Column
+  @Column(DataType.INTEGER)
   declare sourceId: number;
 
   @BelongsTo(() => Destination, 'destinationId')
   declare destination: ReturnType<() => Destination>;
 
+  @AllowNull(false)
+  @Index('sync_relations_source_id_destination_id')
   @ForeignKey(() => Destination)
-  @PrimaryKey
-  @Column
+  @Column(DataType.INTEGER)
   declare destinationId: number;
 
-  @Column
+  @Column(DataType.STRING)
   declare refreshRate: string;
 
   @CreatedAt
@@ -75,9 +84,42 @@ export class SyncRelation extends Model {
   @UpdatedAt
   declare updatedAt: Date;
 
-  @Column
+  @Column(DataType.DATE)
   declare lastSyncedAt: Date;
 
-  @Column
+  @Column(DataType.STRING)
   declare lastSyncErrorMessage: string;
+}
+
+@Table({ tableName: 'sync_relation_action'})
+export class SyncRelationAction extends Model {
+  @BelongsTo(() => SyncRelation)
+  declare syncRelation: SyncRelation;
+
+  @ForeignKey(() => SyncRelation)
+  @Column(DataType.INTEGER)
+  declare syncRelationId: number;
+
+  @AllowNull(false)
+  @Column(DataType.STRING)
+  declare contentHash: string;
+
+  @AllowNull(false)
+  @Index({
+    name: 'sync_relation_action_source_url_published_url',
+    unique: true
+  })
+  @Column(DataType.STRING)
+  declare sourceUrl: string;
+
+  @AllowNull(false)
+  @Index('sync_relation_action_source_url_published_url')
+  @Column(DataType.STRING)
+  declare publishedUrl: string;
+
+  @CreatedAt
+  declare createdAt: Date;
+
+  @UpdatedAt
+  declare updatedAt: Date;
 }

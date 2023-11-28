@@ -12,20 +12,31 @@ export enum EventAttendanceMode {
   ONLINE = "OnlineEventAttendanceMode",
 }
 
+export enum EventJoinOptions {
+  FREE = "FREE",
+  RESTRICTED = "RESTRICTED",
+  INVITE = "INVITE",
+  EXTERNAL = "EXTERNAL",
+}
+
 export interface IEvent {
   name: string;
   url: string;
   description: string;
   startDate: Date;
-  endDate: Date;
+  endDate?: Date;
   eventStatus: EventStatus;
   image: string;
   eventAttendanceMode: EventAttendanceMode;
-  location: {
+  joinOptions?: EventJoinOptions;
+  externalParticipationUrl?: string;
+  location?: {
     address: {
-      addressLocality: string;
-      addressRegion: string;
-      addressCountry: string;
+      streetAddress: string | null;
+      addressLocality: string | null;
+      addressRegion: string | null;
+      addressCountry: string | null;
+      geom: string | null;
     } | null;
     name: string;
   };

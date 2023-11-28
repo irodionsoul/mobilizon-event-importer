@@ -1,17 +1,23 @@
 extends index.pug
 
+block title 
+    | #{__('Mobilizon importer service')}
+
 block content
-    h1.text-4xl Home
-    main.mt-8.max-w-md
-        if user
-          p #{JSON.stringify(user)}
-        else
-          p Hello, try 
-            a(href='/mobilizon/oauth') logging in with Mobilizon
-        p
-          a(href='/facebook/login') Connect to Facebook
-        ul
-          each connection in connections
-            li #{JSON.stringify(connection)}
-        p
-          a(href='/crawl') Add new source
+  section.bg-white.dark_bg-gray-900
+    .grid.max-w-screen-xl.px-4.py-8.mx-auto.lg_gap-8.xl_gap-0.lg_py-16.lg_grid-cols-12
+      .mr-auto.place-self-center.lg_col-span-7
+        h1.max-w-2xl.mb-4.text-4xl.font-extrabold.tracking-tight.leading-none.md_text-5xl.xl_text-6xl.dark_text-white #{ __('Simply import your events to Mobilizon') }
+        p.max-w-2xl.mb-6.font-light.text-gray-500.lg_mb-8.md_text-lg.lg_text-xl.dark_text-gray-400 #{ __("Import a single event or setup synchronisation from the platforms you're already using to your Mobilizon account") }
+        a.inline-flex.items-center.justify-center.px-5.py-3.mr-3.text-base.font-medium.text-center.text-white.rounded-lg.bg-mbz-purple-500.hover_bg-mbz-purple-700.focus_ring-4.focus_ring-mbz-purple-300.dark_focus_ring-mbz-purple-900(
+          href="/mobilizon/oauth"
+        ) #{ __('Get started') }
+          include icons/arrow_right.svg
+        a.inline-flex.items-center.justify-center.px-5.py-3.text-base.font-medium.text-center.text-gray-900.border.border-gray-300.rounded-lg.hover_bg-gray-100.focus_ring-4.focus_ring-gray-100.dark_text-white.dark_border-gray-700.dark_hover_bg-gray-700.dark_focus_ring-gray-800(
+          href="/crawl"
+        ) #{ __('Preview importing an event') }
+      .hidden.lg_mt-0.lg_col-span-5.lg_flex
+        img(
+          src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/hero/phone-mockup.png",
+          alt="mockup"
+        ) 

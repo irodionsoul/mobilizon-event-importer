@@ -2,24 +2,45 @@ import { downloadURL } from "../utils/http.js";
 import { ImportResult, Importer } from "./importer.js";
 import { jsonLDBlocks, parseHTML } from "../parsers/html.js";
 import { IEvent } from "../models/event.js";
+import sanitizeHtml from 'sanitize-html';
+import { microdata } from '@cucumber/microdata'
+import { JSDOM } from "jsdom";
 
 export class Schema implements Importer {
   async importEvent(url: string): Promise<ImportResult<IEvent>> {
     const body = await (await downloadURL(url)).text();
-    const event = this.convertEvent(jsonLDBlocks(parseHTML(body)));
+    let event = this.convertJSONLDElements(jsonLDBlocks(parseHTML(body)), url);
+    if (!event) {
+      const dom = new JSDOM(body)
+      const microDataEvent = microdata("https://schema.org/Event", dom.window.document.documentElement);
+      event = this.convertEvent(microDataEvent, url);
+    }
     console.debug('Imported event', url)
     return { result: event, body };
   }
 
-  protected convertEvent(data: Record<string, any>[]): IEvent | null {
-    const element = data.find((elem) => this.isEvent(elem["@type"]));
+  protected convertJSONLDElements(data: Record<string, any>[], url: string) {
+    const element = data.find((elem) => this.isEvent(elem["@type"])) as Event;
     if (!element) return null;
+    return this.convertEvent(element, url);
+  }
+
+  protected convertEvent(element: any, url: string): IEvent | null {
+    console.debug('Converting event', element)
     return {
       ...element,
       eventStatus: (element["eventStatus"] ?? "").slice(19),
       eventAttendanceMode: (element["eventAttendanceMode"] ?? "").slice(19),
       tags: [] as string[],
-      image: Array.isArray(element.image) && element.image.length > 0 ? element.image[0] : element.image
+      image: this.absoluteUrl(Array.isArray(element.image) && element.image.length > 0 ? element.image[0] : element.image, url),
+      description: sanitizeHtml(element['description']),
+      location: {
+        ...element.location,
+        address: {
+          ...this.handleAddress(element.location.address),
+          geom: element.location.geo ? `${element.location.geo.longitude};${element.location.geo.latitude}` : null,
+        },
+      }
     } as IEvent;
   }
 
@@ -48,5 +69,16 @@ export class Schema implements Importer {
       "TheaterEvent",
       "VisualArtsEvent",
     ].includes(type);
+  }
+
+  private absoluteUrl(url: string, baseURL: string) {
+    return (new URL(url, baseURL)).href;
+  }
+
+  private handleAddress(address: string|{ addressCountry: string|{name: string}, addressLocality: string, addressRegion: string, postalCode: string, streetAddress: string }) {
+    if (typeof address === 'string' || address instanceof String) {
+      return { streetAddress: address };
+    }
+    return address;
   }
 }

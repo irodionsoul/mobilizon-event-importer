@@ -113,7 +113,7 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
       appId: application.id
     });
     authToken.save();
-    const user = await userInfo(application.hostname, authToken.accessToken);
+    const user = await userInfo(application.hostname, authToken);
 
     let dbUser = await User.findOne({
       where: {

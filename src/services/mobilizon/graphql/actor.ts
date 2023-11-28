@@ -1,6 +1,6 @@
 import { gql } from "graphql-request";
 
-export const ActorFragment = gql`
+export const ACTOR_FRAGMENT = gql`
   fragment ActorFragment on Actor {
     id
     avatar {

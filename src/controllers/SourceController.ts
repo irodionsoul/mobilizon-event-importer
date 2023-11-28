@@ -1,13 +1,49 @@
 import { Router } from "express";
 import { body, validationResult } from "express-validator";
 import { SOURCE_TYPES, SyncSource } from "../models/sync.js";
+import { checkLogin } from "../middlewares/auth.js";
+import { FacebookUser } from "../models/index.js";
+import { fetchUserPages, getUserProfile } from "../services/facebook.js";
 
 const SourceController = Router();
 
+SourceController.use(checkLogin());
+
 SourceController.get("/", async (req, res) => {
-  const sources = await SyncSource.findAll();
+  if (!req.session.user?.id) return;
+  const sources = await SyncSource.findAll({
+    where: {
+      userId: req.session.user.id,
+    },
+  });
   return res.render("sources/index", {
-    sources
+    sources,
+  });
+});
+
+SourceController.get("/new", async (req, res) => {
+  if (!req.session.user?.id) return;
+  const user = req.session.user;
+  const facebookUserPages = [];
+  const facebookEnabled = Boolean(process.env.FB_ENABLED);
+  if (facebookEnabled) {
+    const facebookUsers = await FacebookUser.findAll({
+      where: {
+        userId: user.id,
+      },
+    });
+
+    
+    for (let fbUser of facebookUsers) {
+      const profile = await getUserProfile(fbUser.longLivedUserToken);
+      const pages = await fetchUserPages(fbUser.longLivedUserToken);
+      facebookUserPages.push({ profile, pages });
+    }
+  }
+
+  return res.render("sources/new", {
+    facebookUserPages,
+    facebookEnabled
   });
 });
 
@@ -15,24 +51,29 @@ SourceController.post(
   "/new",
   body("url").isURL(),
   body("name").isString().optional(),
-  body('image').isURL().optional(),
-  body('sourceType').isString().custom((input: string) => {
-    return input in SOURCE_TYPES;
-  }),
+  body("image").isURL().optional(),
+  body("sourceType")
+    .isString()
+    .custom((input: string) => {
+      return input in SOURCE_TYPES;
+    }),
   (req, res) => {
     const errors = validationResult(req);
+    const user = req.session.user;
+    if (!user) return res.status(401);
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const syncRelation = new SyncSource({
+    const syncSource = new SyncSource({
       url: req.body.url,
       name: req.body.name,
       sourceType: req.body.sourceType,
-      image: req.body.image
+      image: req.body.image,
+      userId: user.id,
     });
-    syncRelation.save();
-    return res.redirect('/sources')
+    syncSource.save();
+    return res.redirect("/sources");
   }
 );
 

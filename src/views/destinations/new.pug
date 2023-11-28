@@ -1,12 +1,51 @@
 extends ../index.pug
 
+block title
+  | #{templatedTitle('New destination')}
+
 block content
-    p= total
+  form(method="POST")
+    h2.text-xl.my-4 #{ __('Profiles') }
+    each profile in profiles
+      li.text-lg.flex.gap-2.my-4
+        label.flex.items-center.gap-2.flex-1
+          input.peer(
+            type="checkbox",
+            name="destinations",
+            value=new URLSearchParams({ destinationType: "MBZ_DESTINATION", url: profile.url, name: profile.name || profile.preferredUsername, imageUrl: profile.avatar ? profile.avatar.url : undefined }).toString()
+          )
+          .flex.gap-2.items-center.peer-checked_bg-mbz-yellow-alt-400.p-1.bg-mbz-yellow-alt-100.flex-1.rounded
+            if profile.avatar
+              img.w-12.h-12.rounded-full(
+                src=profile.avatar.url,
+                height=50,
+                width=50
+              )
+            div
+              p.font-bold= profile.name
+              p.text-sm @#{ profile.preferredUsername }
+              p !{ profile.summary }
+    h2.text-xl.my-4 #{ __('Groups') }
     each membership in memberships
       li.text-lg.flex.gap-2.my-4
-        img(src=membership.parent.avatar.url,height=50,width=50).w-12.h-12.rounded-full
-        div
-          p.font-bold= membership.parent.name
-          p.text-sm @#{membership.parent.preferredUsername}
-          p= membership.role
-          p !{membership.parent.summary}
+        label.flex.items-center.gap-2.flex-1
+          input.peer(
+            type="checkbox",
+            name="destinations",
+            value=new URLSearchParams({ destinationType: "MBZ_DESTINATION", url: membership.parent.url, name: membership.parent.name || membership.parent.preferredUsername, imageUrl: membership.parent.avatar ? membership.parent.avatar.url : undefined }).toString()
+          )
+          .flex.gap-2.items-center.peer-checked_bg-mbz-yellow-alt-400.p-1.bg-mbz-yellow-alt-100.flex-1.rounded
+            if membership.parent.avatar
+              img.w-12.h-12.rounded-full(
+                src=membership.parent.avatar.url,
+                height=50,
+                width=50
+              )
+            div
+              p.font-bold= membership.parent.name
+              p.text-sm @#{ membership.parent.preferredUsername }
+              p= membership.role
+              p !{ membership.parent.summary }
+    button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
+      type="submit"
+    ) #{ __('Add destination') }

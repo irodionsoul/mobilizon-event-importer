@@ -1,0 +1,48 @@
+import { EventBrite } from "../importers/eventbrite.js";
+import { Facebook } from "../importers/facebook.js";
+import { Meetup } from "../importers/meetup.js";
+import { SOURCE_TYPES } from "../models/sync.js";
+import { Schema } from "../importers/schema.js";
+import { CrawlResult } from "../models/crawl_result.js";
+import { IEvent } from "../models/event.js";
+import { producePageInformation } from "./facebook.js";
+
+export async function crawlURL(url: string, options: { facebookToken?: string } = {}): Promise<CrawlResult> {
+  let event: IEvent|null = null;
+  let title: string | undefined;
+  const facebookIds = url.match(/(?:(?:http|https):\/\/)?(?:www.)?facebook.com\/(?:(?:\w)*#!\/)?(?:pages\/)?(?:[?\w\-]*\/)?(?:profile.php\?id=(?=\d.*))?([\w\-]*)?/);
+  if (url.match(/^https:\/\/www.meetup.com\/(fr-FR\/)?([\w-]+)\/events\/(\d+)/)) {
+    const meetup = new Meetup();
+    event = (await meetup.importEvent(url)).result;
+    title = event?.name
+  } else if (url.match(/^https:\/\/www.meetup.com\/(fr-FR\/)?([\w-]+)\/?/)) {
+    const meetup = new Meetup();
+    const result = (await meetup.importEvents(url)).result;
+    if (result) {
+      return { organizer: result, title: 'Events for page ' + result.name, originUrl: url, sourceType: SOURCE_TYPES.MEETUP_SOURCE };
+    }
+  } else if (url.match(/^https:\/\/www\.eventbrite\.(\w\.?)+\/e\//)) {
+    const eventBrite = new EventBrite();
+    event = (await eventBrite.importEvent(url)).result;
+    title = event?.name
+  } else if (url.match(/^https:\/\/www\.eventbrite\.(\w\.?)+\/o\//)) {
+    const eventBrite = new EventBrite();
+    const result = (await eventBrite.importEvents(url)).result;
+    if (result) {
+      return { organizer: result, title: 'Events for page ' + result.name, originUrl: url, sourceType: SOURCE_TYPES.EVENTBRITE_SOURCE };
+    }
+  } else if (url.startsWith('https://www.facebook.com/events/')) {
+    const fb = new Facebook();
+    event = (await fb.importEvent(url)).result;
+    title = event?.name
+  } else if (facebookIds?.[1]) {
+    const page = await producePageInformation(facebookIds?.[1])
+    // @ts-ignore
+    return { organizer: page, title: 'Events for Facebook page', originUrl: url, sourceType: SOURCE_TYPES.FB_SOURCE }
+  } else {
+    const schema = new Schema();
+    event = (await schema.importEvent(url)).result;
+    title = event?.name
+  }
+  return { event, title, originUrl: url }
+}

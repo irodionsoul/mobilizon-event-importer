@@ -1,12 +1,12 @@
-import { Table, Column, Model, BelongsTo, CreatedAt, UpdatedAt, ForeignKey } from 'sequelize-typescript';
+import { Table, Column, Model, BelongsTo, CreatedAt, UpdatedAt, ForeignKey, DataType } from 'sequelize-typescript';
 import { User } from './user.js';
 
 @Table({ tableName: 'webooks' })
 export class WebHook extends Model {
-  @Column
+  @Column(DataType.STRING)
   declare targetUrl: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare name: string;
 
   @CreatedAt
@@ -15,22 +15,22 @@ export class WebHook extends Model {
   @UpdatedAt
   declare updatedAt: Date;
 
-  @Column
+  @Column(DataType.DATE)
   declare lastSentAt: Date;
 
-  @Column
+  @Column(DataType.STRING)
   declare lastSentErrorMessage: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare encryptedToken: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare encryptedTokenIV: string;
 
   @BelongsTo(() => User, 'userId')
   declare user: ReturnType<() => User>;
 
   @ForeignKey(() => User)
-  @Column
+  @Column(DataType.INTEGER)
   declare userId: number;
 }

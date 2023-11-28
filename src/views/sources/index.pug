@@ -1,15 +1,16 @@
 extends ../index.pug
 
-block title 
-  | Sources
+block title
+  | #{templatedTitle('Sources')}
 
 block content
   ul.my-6
     each source in sources
-      li.flex.gap-2
-        img(src=source.image, alt="").w-36.h-auto
+      li.flex.gap-2.my-3
+        if source.image
+          img.w-16.h-16.rounded-full(src=source.image, alt="")
         div
-          p.text-lg.font-bold #{source.name}
-          a(href=source.url, target='_blank').text-sm.text-gray #{source.url}
+          p.text-lg.font-bold #{ source.name }
+          a.text-sm.text-gray(href=source.url, target="_blank") #{ source.url }
   p
-    a(href='/crawl') Add new source
+    a(href="/sources/new") #{__('Add new source')}

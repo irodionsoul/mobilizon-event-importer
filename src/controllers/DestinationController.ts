@@ -1,79 +1,130 @@
 import { Router } from "express";
 import { body, validationResult } from "express-validator";
-import { SOURCE_TYPES, SyncSource } from "../models/sync.js";
-import { MobilizonOAuthApplication, MobilizonOAuthApplicationToken } from "../models/mobilizon_oauth_application.model.js";
-import { userMemberships } from "../services/mobilizon.js";
-import { IMember } from "../services/mobilizon/interfaces/member.js";
-
-const roles = {
-  'ADMINISTRATOR': 10,
-  'MODERATOR': 5,
-  'MEMBER': 3
-} as Record<string, number>
+import { DESTINATION_TYPES } from "../models/sync.js";
+import {
+  MobilizonOAuthApplication,
+  MobilizonOAuthApplicationToken,
+} from "../models/mobilizon_oauth_application.model.js";
+import { userMemberships, userProfiles } from "../services/mobilizon.js";
+import { deduplicateMemberships } from "../services/mobilizon/interfaces/member.js";
+import validator from "validator";
+import { sequelize } from "../db.js";
+import { Destination } from "../models/destination.js";
+import { checkLogin } from "../middlewares/auth.js";
 
 const DestinationController = Router();
 
+DestinationController.use(checkLogin());
+
 DestinationController.get("/", async (req, res) => {
-  const destinations = await SyncSource.findAll();
+  if (!req.session.user?.id) return;
+  const destinations = await Destination.findAll({
+    where: {
+      userId: req.session.user.id
+    },
+  });
   return res.render("destinations/index", {
-    destinations
+    destinations,
   });
 });
 
 DestinationController.get("/new", async (req, res) => {
-    const user = req.session.user;
-    if (!user) return;
-    console.debug('DestinationController new', user);
-    const mobilizonOAuthAppToken = await MobilizonOAuthApplicationToken.findOne({
-        where: {
-            userId: user.id
-        },
-        order: [
-          ['createdAt', 'DESC']
-        ],
-        limit: 1,
-        group: 'federatedIdentity',
-        include: MobilizonOAuthApplication
-    });
-    if (!mobilizonOAuthAppToken) {
-      return res.redirect('/destinations');
-    }
-    const memberships = await userMemberships(mobilizonOAuthAppToken.app.hostname, mobilizonOAuthAppToken.accessToken);
-    const deduplicatedMemberships = (memberships?.elements ?? []).reduce((acc, membership) => {
-      const existing = acc[membership.parent.url];
-      if (!existing || roles[existing.role] <= roles[membership.role]) {
-        acc[membership.parent.url] = membership;
-      }
-      return acc;
-    }, {} as Record<string, IMember>)
-
-    return res.render("destinations/new", {
-      total: memberships?.total,
-      memberships: Object.values(deduplicatedMemberships)
-    });
+  const user = req.session.user;
+  if (!user) return;
+  console.debug("DestinationController new", user);
+  const mobilizonOAuthAppToken = await MobilizonOAuthApplicationToken.findOne({
+    where: {
+      userId: user.id,
+    },
+    order: [["createdAt", "DESC"]],
+    limit: 1,
+    group: "federatedIdentity",
+    include: MobilizonOAuthApplication,
   });
+  if (!mobilizonOAuthAppToken) {
+    console.error("No Mobilizon oAuthApplicationToken found for this user")
+    return res.redirect("/destinations");
+  }
+  const memberships = await userMemberships(
+    mobilizonOAuthAppToken.app.hostname,
+    mobilizonOAuthAppToken
+  );
+  if (!memberships) {
+    return res.redirect("/destinations");
+  }
+  const deduplicatedMemberships = deduplicateMemberships(memberships);
+
+  const profileResult = await userProfiles(mobilizonOAuthAppToken.app.hostname, mobilizonOAuthAppToken);
+  console.debug('found user profiles', profileResult)
+
+  return res.render("destinations/new", {
+    total: memberships?.total,
+    memberships: Object.values(deduplicatedMemberships),
+    profiles: profileResult.actors
+  });
+});
 
 DestinationController.post(
   "/new",
-  body("url").isURL(),
-  // body("name").isString().isEmpty(),
-  body('sourceType').isString().custom((input: string) => {
-    return input in SOURCE_TYPES;
-  }),
-  (req, res) => {
+  body("destinations")
+    .custom((destinationsStrings: string|string[]) => {
+      if (!Array.isArray(destinationsStrings)) {
+        destinationsStrings = [destinationsStrings];
+      }
+      return destinationsStrings.every((destinationstring) => {
+        const destinationsParams = new URLSearchParams(destinationstring);
+        console.debug('destinationsParams', destinationsParams);
+        const destinationType = destinationsParams.get("destinationType");
+        const url = destinationsParams.get("url");
+        const name = destinationsParams.get("name");
+        return (
+          destinationType != null &&
+          destinationType in DESTINATION_TYPES &&
+          url != null &&
+          // validator.default.isURL(url, { require_host: false }) &&
+          name != null
+        );
+      });
+    }),
+  async (req, res) => {
     const errors = validationResult(req);
+    const user = req.session.user;
+    if (!user) return res.status(401);
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
     }
 
-    const syncRelation = new SyncSource({
-      url: req.body.url,
-      name: req.body.name,
-      sourceType: req.body.sourceType
-    });
-    syncRelation.save();
-    return res.redirect('/sources')
+    const destinationsData = convertDestinations(req.body.destinations);
+
+    try {
+      const result = await sequelize.transaction(async (transaction) => {
+        return Promise.all(
+          destinationsData.map(async (destinationData) => {
+            console.debug('Saving destination', destinationData, user.id)
+            const syncDestination = new Destination({...destinationData, userId: user.id });
+            await syncDestination.save({ transaction });
+          })
+        );
+      });
+      console.debug('result', result)
+    } catch (error) {
+      console.error(error);
+    }
+    return res.redirect("/destinations");
   }
 );
+
+const convertDestinations = (
+  destinations: string[]
+): { type: DESTINATION_TYPES; targetUrl: string; name: string; imageUrl: string|null }[] => {
+  return destinations.map((destinationstring) => {
+    const destinationsParams = new URLSearchParams(destinationstring);
+    const destinationType = destinationsParams.get("destinationType") as DESTINATION_TYPES;
+    const url = destinationsParams.get("url") as string;
+    const name = destinationsParams.get("name") as string;
+    const imageUrl = destinationsParams.get("imageUrl") ?? null;
+    return { type: destinationType, targetUrl: url, name, imageUrl };
+  });
+};
 
 export { DestinationController };

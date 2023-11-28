@@ -1,3 +1,4 @@
+import { IActor } from "./actor.js";
 import { IMember } from "./member.js";
 import { Paginate } from "./paginate.js";
 
@@ -13,4 +14,5 @@ export interface ILoggedUser {
       name: string;
     };
     memberships?: Paginate<IMember>
+    actors?: IActor[]
   }

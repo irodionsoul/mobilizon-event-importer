@@ -1,18 +1,23 @@
-import { Table, Column, Model, BelongsTo, CreatedAt, UpdatedAt, ForeignKey } from 'sequelize-typescript';
+import { Table, Column, Model, BelongsTo, CreatedAt, UpdatedAt, ForeignKey, DataType, AllowNull, Index } from 'sequelize-typescript';
 import { User } from './user.js';
 
 @Table({ tableName: 'fb_users' })
 export class FacebookUser extends Model {
-  @Column
+  @AllowNull(false)
+  @Index({
+    name: 'fb_users_fb_id_user_id',
+    unique: true
+  })
+  @Column(DataType.STRING)
   declare fbId: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare name: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare email: string;
 
-  @Column
+  @Column(DataType.STRING)
   declare longLivedUserToken: string;
 
   @CreatedAt
@@ -25,6 +30,7 @@ export class FacebookUser extends Model {
   declare user: ReturnType<() => User>;
 
   @ForeignKey(() => User)
-  @Column
+  @Index('fb_users_fb_id_user_id')
+  @Column(DataType.INTEGER)
   declare userId: number;
 }

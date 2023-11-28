@@ -1,4 +1,4 @@
-import { SyncRelation, SyncSource } from "./sync.js";
+import { SyncRelation, SyncSource, SyncRelationAction } from "./sync.js";
 import { WebHook } from "./webhook.js";
 import { Destination } from "./destination.js";
 import {
@@ -14,5 +14,6 @@ export {
   MobilizonOAuthApplicationToken,
   SyncRelation,
   SyncSource,
+  SyncRelationAction,
   WebHook,
 };

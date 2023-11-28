@@ -65,8 +65,15 @@ module.exports = {
             key: "id",
           },
         },
-        destinationType: Sequelize.DataTypes.STRING,
-        destinationId: Sequelize.DataTypes.STRING,
+        destinationId: {
+          type: Sequelize.DataTypes.INTEGER,
+          references: {
+            model: {
+              tableName: "destinations",
+            },
+            key: "id",
+          },
+        },
         refreshRate: Sequelize.DataTypes.STRING,
         createdAt: {
           allowNull: false,
@@ -85,6 +92,13 @@ module.exports = {
           type: Sequelize.DataTypes.STRING
         },
       });
+      await queryInterface.addIndex(
+        "sync_relations",
+        ["sourceId", "destinationId"],
+        {
+          unique: true,
+        }
+      );
       await transaction.commit();
     } catch (err) {
       await transaction.rollback();

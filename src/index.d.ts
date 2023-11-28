@@ -1,1 +1,3 @@
-declare module 'facebook-event-scraper';
+declare module 'facebook-event-scraper' {
+
+}

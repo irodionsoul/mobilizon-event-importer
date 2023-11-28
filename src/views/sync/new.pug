@@ -1,0 +1,28 @@
+extends ../index.pug
+
+block title
+  | #{templatedTitle('New synchronisation')}
+
+block content
+  p= total
+  if sources.length > 0 && destinations.length > 0
+    form(method="POST").mt-8.mb-4.max-w-3xl.m-auto.px-2.flex.flex-col.items-center.gap-4
+      div.flex.flex-wrap.items-center.gap-2
+        span #{__('Import from')}
+        select(name="sourceId")
+          each source in sources 
+            option(value=source.id) #{ source.name }
+        span #{__('towards')}
+        select(name="destinationId")
+          each destination in destinations 
+            option(value=destination.id) #{ destination.name }
+        input(type="hidden", name="refreshRate", value="P1D")
+      button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
+        type="submit"
+      ) #{ __('Save synchronisation') }
+  if sources.length === 0
+    p #{ __('You do not have any event sources yet') }
+    a(href="/sources/new") #{ __('Add new source') }
+  if destinations.length === 0
+    p #{ __('You do not have any event destinations yet') }
+    a(href="/destinations/new") #{ __('Add new destination') }

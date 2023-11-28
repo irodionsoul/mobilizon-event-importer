@@ -1,9 +1,20 @@
 extends ../index.pug
 
+block title
+  | #{templatedTitle('Destinations')}
+
 block content
   ul.my-6
     each destination in destinations
-      li
-        p.text-lg #{destination.name}
+      li.flex.gap-2
+        if destination.imageUrl
+          img.w-12.h-12.rounded-full(
+            src=destination.imageUrl,
+            height=50,
+            width=50
+          )
+        div
+          p.text-lg.font-bold #{ destination.name }
+          p #{ destination.type }
   p
-    a(href='/destinations/new') Add new destination
+    a(href="/destinations/new") #{__('Add new destination')}

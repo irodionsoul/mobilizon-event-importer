@@ -19,9 +19,13 @@ module.exports = {
           primaryKey: true,
           type: Sequelize.INTEGER,
         },
-        fbId: Sequelize.DataTypes.STRING,
+        fbId: {
+          type: Sequelize.DataTypes.STRING,
+          allowNull: false,
+        },
         name: Sequelize.DataTypes.STRING,
         email: Sequelize.DataTypes.STRING,
+        longLivedUserToken: Sequelize.DataTypes.STRING,
         createdAt: {
           allowNull: false,
           type: Sequelize.DATE
@@ -32,6 +36,7 @@ module.exports = {
         },
         userId: {
           type: Sequelize.DataTypes.INTEGER,
+          allowNull: false,
           references: {
             model: {
               tableName: "users",
@@ -40,6 +45,14 @@ module.exports = {
           },
         },
       });
+
+      await queryInterface.addIndex(
+        "fb_users",
+        ["fbId", "userId"],
+        {
+          unique: true,
+        }
+      );
       await transaction.commit();
     } catch (err) {
       await transaction.rollback();

@@ -1,10 +1,8 @@
 import { Router } from "express";
 import { body, validationResult } from "express-validator";
-import { Meetup } from "../importers/meetup.js";
-import { EventBrite } from "../importers/eventbrite.js";
-import { Schema } from "../importers/schema.js";
-import { Facebook } from "../importers/facebook.js";
-import { SOURCE_TYPES } from "../models/sync.js";
+import { Destination } from "../models/destination.js";
+import { crawlURL } from "../services/crawl.js";
+import { crawlResultIsCrawlOrganizerType } from "../models/crawl_result.js";
 
 const CrawlController = Router();
 
@@ -17,40 +15,27 @@ CrawlController.post("/", body("url").isURL(), async (req, res) => {
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
   }
+
+  
   const url = req.body.url;
-  let event;
-  let title;
-  if (url.match(/^https:\/\/www.meetup.com\/(fr-FR\/)?([\w-]+)\/events\/(\d+)/)) {
-    const meetup = new Meetup();
-    event = (await meetup.importEvent(url)).result;
-    title = event?.name
-  } else if (url.match(/^https:\/\/www.meetup.com\/(fr-FR\/)?([\w-]+)\/?/)) {
-    const meetup = new Meetup();
-    const result = (await meetup.importEvents(url)).result;
-    if (result) {
-      return res.render("crawl/organizer", { organizer: result, title: 'Events for page ' + result.name, originUrl: url, sourceType: SOURCE_TYPES.MEETUP_SOURCE });
-    }
-  } else if (url.match(/^https:\/\/www\.eventbrite\.(\w\.?)+\/e\//)) {
-    const eventBrite = new EventBrite();
-    event = (await eventBrite.importEvent(url)).result;
-    title = event?.name
-  } else if (url.match(/^https:\/\/www\.eventbrite\.(\w\.?)+\/o\//)) {
-    const eventBrite = new EventBrite();
-    const result = (await eventBrite.importEvents(url)).result;
-    if (result) {
-      return res.render("crawl/organizer", { organizer: result, title: 'Events for page ' + result.name, originUrl: url, sourceType: SOURCE_TYPES.EVENTBRITE_SOURCE });
-    }
-  } else if (url.startsWith('https://www.facebook.com/')) {
-    const fb = new Facebook();
-    event = (await fb.importEvent(url)).result;
-    title = event?.name
-  } else {
-    const schema = new Schema();
-    event = (await schema.importEvent(url)).result;
-    title = event?.name
+
+  console.debug('Ready to proceed, crawling URL')
+  const result = await crawlURL(url)
+  if (crawlResultIsCrawlOrganizerType(result)) {
+    return res.render("crawl/organizer", result)
   }
-  // return res.status(200).json(response);
-  return res.render("crawl/event", { event, title, originUrl: url });
+  let destinations;
+
+  const user = req.session.user;
+  if (user) {
+    destinations = await Destination.findAll({
+      where: {
+        userId: user.id,
+      },
+    });
+  }
+
+  return res.render("crawl/event", { ...result, destinations });
 });
 
 export { CrawlController };
