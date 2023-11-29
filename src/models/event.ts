@@ -26,8 +26,8 @@ export interface IEvent {
   startDate: Date;
   endDate?: Date;
   eventStatus: EventStatus;
-  image: string;
-  eventAttendanceMode: EventAttendanceMode;
+  image?: string;
+  eventAttendanceMode?: EventAttendanceMode;
   joinOptions?: EventJoinOptions;
   externalParticipationUrl?: string;
   location?: {

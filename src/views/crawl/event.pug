@@ -26,7 +26,7 @@ block content
         .bg-white.p-5.dark_bg-slate-500
           if sameDay(event.startDate, event.endDate)
             span
-            | #{ __('On {{day}} from {{startTime}} to {{endTime}}', {day: dayFormat(event.startDate), startTime: timeFormat(event.startDate), endTime: timeFormat(event.endDate)}) } 
+            | #{ __('On {{day}} from {{startTime}} to {{endTime}}', {day: dayFormat(event.startDate), startTime: timeFormat(event.startDate), endTime: timeFormat(event.endDate)}) }
           else if event.endDate
             span
             | !{ __('From {{{startDate}}} to {{{endDate}}}', { startDate: `<time datetime="${event.startDate.toISOString()}">${dateFormat(event.startDate)}</time>`, endDate: `<time datetime="${event.endDate.toISOString()}">${dateFormat(event.endDate)}</time>` })}

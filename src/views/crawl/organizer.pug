@@ -11,9 +11,12 @@ block content
           src=organizer.image,
           alt=""
         )
+    if organizer.name
       h1.text-4xl.font-bold.text-center= organizer.name
+    else if organizer.url
+      h1.text-2xl.font-bold.text-center !{__('Events from {{url}}', { url: organizer.url })}
     if organizer.description
-      .prose.lg_prose-xl.dark_prose-invert.line-clamp-6 !{ organizer.description }
+      .prose.lg_prose-lg.dark_prose-invert.line-clamp-6.mx-auto !{ organizer.description }
     ul
       each event in organizer.events
         li.my-2.p-2.bg-white.dark_bg-slate-800.flex.items-start.gap-2
@@ -25,34 +28,32 @@ block content
               p
                 if sameDay(event.startDate, event.endDate)
                   span
-                  | Le
-                  span= dayFormat(event.startDate)
-                  |
-                  | de
-                  span= timeFormat(event.startDate)
-                  |
-                  | à
-                  span= timeFormat(event.endDate)
+                  | #{ __('On {{day}} from {{startTime}} to {{endTime}}', {day: dayFormat(event.startDate), startTime: timeFormat(event.startDate), endTime: timeFormat(event.endDate)}) }
+                else if event.endDate
+                  span
+                  | !{ __('From {{{startDate}}} to {{{endDate}}}', { startDate: `<time datetime="${event.startDate.toISOString()}">${dateFormat(event.startDate)}</time>`, endDate: `<time datetime="${event.endDate.toISOString()}">${dateFormat(event.endDate)}</time>` })}
                 else
                   time= dateFormat(event.startDate)
-                  span 
-                  | au
-                  time= dateFormat(event.endDate)
             if event.location
-              p
-                address
+              address
+                if event.location.name
                   | #{ event.location.name }
                   br
-                  if event.location.address
+                if event.location.address
+                  if event.location.address.streetAddress
                     | #{ event.location.address.streetAddress }
                     br
-                    | #{ event.location.address.postalCode } #{ event.location.address.addressLocality }
-            article.prose.lg_prose-xl.dark_prose-invert.line-clamp-3 !{ clip(event.description, 200) }
-  form.my-6(action="/sources/new", method="POST")
-    input(type="hidden", value=originUrl, name="url")
-    input(type="hidden", value=organizer.name, name="name")
-    input(type="hidden", value=sourceType, name="sourceType")
-    input(type="hidden", value=organizer.image, name="image")
-    button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
-      type="submit"
-    ) #{ __('Save as a new source') }
+                  | #{ event.location.address.postalCode } #{ event.location.address.addressLocality }
+            article.prose.lg_prose-lg.dark_prose-invert.line-clamp-3 !{ clip(event.description, 200) }
+  if user
+    form.my-6(action="/sources/new", method="POST")
+      input(type="hidden", value=originUrl, name="url")
+      input(type="hidden", value=organizer.name, name="name")
+      input(type="hidden", value=sourceType, name="sourceType")
+      input(type="hidden", value=organizer.image, name="image")
+      button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
+        type="submit"
+      ) #{ __('Save as a new source') }
+  else
+    p #{ __('To setup a synchronisation between this source to your Mobilizon profile or group, connect to your account') }
+    a(href="/mobilizon/oauth") #{ __('Connect to Mobilizon') }

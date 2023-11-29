@@ -53,7 +53,7 @@ export class EventBrite extends Schema {
     )) as IEvent[];
     return Promise.resolve({
       result: {
-        events: result.filter((event) => event),
+        events: result.filter((event) => event).filter(event => event.startDate > new Date()),
         name: organization?.name ?? "Unknown organizer",
         url,
         image: organization?.logo,

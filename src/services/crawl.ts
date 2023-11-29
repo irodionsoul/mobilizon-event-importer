@@ -6,6 +6,8 @@ import { Schema } from "../importers/schema.js";
 import { CrawlResult } from "../models/crawl_result.js";
 import { IEvent } from "../models/event.js";
 import { producePageInformation } from "./facebook.js";
+import { urlContentType } from "../utils/http.js";
+import { ICalendar } from "../importers/icalendar.js";
 
 export async function crawlURL(url: string, options: { facebookToken?: string } = {}): Promise<CrawlResult> {
   let event: IEvent|null = null;
@@ -39,10 +41,26 @@ export async function crawlURL(url: string, options: { facebookToken?: string } 
     const page = await producePageInformation(facebookIds?.[1])
     // @ts-ignore
     return { organizer: page, title: 'Events for Facebook page', originUrl: url, sourceType: SOURCE_TYPES.FB_SOURCE }
+  } else if (await isUrlICS(url)) {
+    const ics = new ICalendar();
+    await ics.downloadData(url);
+    if (ics.countSubComponents() > 1) {
+      const result = (await ics.importEvents(url)).result;
+      if (result) {
+        return { organizer: result, title: 'Events for iCalendar source', originUrl: url, sourceType: SOURCE_TYPES.ICS_SOURCE };
+      }
+    }
+    event = (await ics.importEvent(url)).result;
+    title = event?.name;
   } else {
     const schema = new Schema();
     event = (await schema.importEvent(url)).result;
     title = event?.name
   }
   return { event, title, originUrl: url }
+}
+
+const isUrlICS = async (url: string) => {
+  const contentType = await urlContentType(url);
+  return contentType != null && (contentType.startsWith('text/calendar') || contentType.startsWith('application/octet-stream'));
 }

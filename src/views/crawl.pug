@@ -5,7 +5,7 @@ block title
 
 block content
   h1.text-4xl #{ __('Crawl an URL') }
-  p #{ __('You can provide any link to an event and we will try to extract information from it. Meetup and eventbrite groups are also supported. Direct links to Facebook Events are supported, but links to Facebook Pages are not.') }
+  p #{ __('You can provide any link to an event and we will try to extract information from it. Meetup and eventbrite groups are also supported. Direct links to Facebook Events are supported, but links to Facebook Pages are not. Links to iCalendar/ICS exports are also supported.') }
   form.mt-8.max-w-lg.mx-auto(method="POST")
     label(for="url")
       span.text-gray-700 #{ __('URL') }
