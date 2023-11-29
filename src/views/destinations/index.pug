@@ -4,17 +4,34 @@ block title
   | #{templatedTitle('Destinations')}
 
 block content
-  ul.my-6
-    each destination in destinations
-      li.flex.gap-2
-        if destination.imageUrl
-          img.w-12.h-12.rounded-full(
-            src=destination.imageUrl,
-            height=50,
-            width=50
-          )
-        div
-          p.text-lg.font-bold #{ destination.name }
-          p #{ destination.type }
+  if destinations.length === 0
+    p #{ __("You have no destinations set up yet, do you want to create a new one?")}
+  else
+    form(action="/destinations/delete", method="POST")
+      ul.my-6
+        each destination in destinations
+          li.flex.gap-2
+            label.flex.items-center.gap-2.flex-1
+              input.peer(type="checkbox", name="destinations", value=destination.id).border.p-2.flex.gap-2.items-center
+              if destination.imageUrl
+                img.w-12.h-12.rounded-full(
+                  src=destination.imageUrl,
+                  height=50,
+                  width=50
+                )
+              else 
+                div.h-12.w-12.rounded-full
+                  include ../icons/account.svg
+              div
+                p.text-lg.font-bold #{ destination.name }
+                case destination.type
+                  when 'MBZ_DESTINATION'
+                    p #{ __('Mobilizon') }
+                  when 'WEBHOOK_DESTINATION'
+                    p #{ __('Webhook') }
+        if destinations.length > 0
+          button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
+            type="submit"
+          ) #{ __('Delete destination') }
   p
     a(href="/destinations/new") #{__('Add new destination')}

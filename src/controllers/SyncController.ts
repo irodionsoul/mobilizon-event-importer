@@ -2,12 +2,8 @@ import { Router } from "express";
 import { body, oneOf, validationResult } from "express-validator";
 import { SyncRelation, SyncSource } from "../models/sync.js";
 import { Destination } from "../models/destination.js";
-import { Op, UniqueConstraintError } from "sequelize";
-import { crawlURL } from "../services/crawl.js";
-import { crawlResultIsCrawlOrganizerType } from "../models/crawl_result.js";
-import { publishEvent } from "../services/publication.js";
+import { UniqueConstraintError } from "sequelize";
 import { checkLogin } from "../middlewares/auth.js";
-import { performEventSync } from "../services/syncher.js";
 
 const SyncController = Router();
 
@@ -102,35 +98,38 @@ SyncController.post(
     if (!Array.isArray(syncIds)) {
       syncIds = [syncIds];
     }
+    const sessionUserId = req.session.user?.id;
+    if (!sessionUserId) {
+      return res.status(401);
+    }
+
     for (let syncId of syncIds) {
-      const sync = await SyncRelation.findByPk(syncId);
-      sync?.destroy();
+      const sync = await SyncRelation.findOne({
+        include: [
+          {
+            model: Destination,
+            as: "destination",
+            required: true,
+          },
+          {
+            model: SyncSource,
+            as: "source",
+            required: true,
+          },
+        ],
+        where: {
+          id: syncId,
+          "$destination.userId$": sessionUserId,
+          "$source.userId$": sessionUserId,
+        },
+      });
+      if (!sync) {
+        return res.status(403);
+      }
+      sync.destroy();
     }
     return res.redirect("/");
   }
 );
-
-// SyncController.post(
-//   "/import",
-//   body("sourceURL").isURL(),
-//   body("destinationId").isNumeric(),
-//   async (req, res) => {
-//     const errors = validationResult(req);
-//     if (!errors.isEmpty()) {
-//       return res.status(400).json({ errors: errors.array() });
-//     }
-//     const user = req.session.user;
-//     if (!user) return;
-//     const url = req.body.sourceURL;
-//     try {
-//       performEventSync(url, user.id as unknown as number, req.body.destinationId)
-//       res.flash('success', 'Import successfully published')
-//     } catch (e) {
-//       console.error(e);
-//       res.flash('error', 'Error while importing and publishing')
-//     }
-//     return res.redirect("/");
-//   }
-// );
 
 export { SyncController };

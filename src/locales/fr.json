@@ -26,5 +26,11 @@
     "New destination": "Nouvelle destination",
     "You can provide any link to an event and we will try to extract information from it. Meetup and eventbrite groups are also supported. Direct links to Facebook Events are supported, but links to Facebook Pages are not.": "Vous pouvez fournir n'importe quel lien vers un événement et nous essaierons d'en extraire des informations. Les groupes Meetup et Eventbrite sont également pris en charge. Les liens directs vers des événements Facebook sont pris en charge, mais les liens vers des pages Facebook ne le sont pas.",
     "Add a new source": "Ajouter une nouvelle source",
-    "No event not found at this URL": "Aucun événement n'a été trouvé à cette URL"
+    "No event not found at this URL": "Aucun événement n'a été trouvé à cette URL",
+    "From {{{startDate}}} to {{{endDate}}}": "Du {{{startDate}}} au {{{endDate}}}",
+    "Import from": "Importer depuis",
+    "and publish on": "et publier sur",
+    "To import this event to your Mobilizon profile or group, add a destination": "Pour importer cet événement dans votre profil ou groupe Mobilizon, ajoutez une destination",
+    "Preview of event to be imported": "Aperçu de l'événement à importer",
+    "Add a destination": "Ajouter une destination"
 }

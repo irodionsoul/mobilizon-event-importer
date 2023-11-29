@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { body, validationResult } from "express-validator";
+import { body, oneOf, validationResult } from "express-validator";
 import { DESTINATION_TYPES } from "../models/sync.js";
 import {
   MobilizonOAuthApplication,
@@ -113,6 +113,39 @@ DestinationController.post(
       console.debug('result', result)
     } catch (error) {
       console.error(error);
+    }
+    return res.redirect("/destinations");
+  }
+);
+
+DestinationController.post(
+  "/delete",
+  oneOf([body("destinations").isString().notEmpty(), body("destinations").isArray()]),
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    let destinationsIds = req.body.destinations;
+    if (!Array.isArray(destinationsIds)) {
+      destinationsIds = [destinationsIds];
+    }
+    const sessionUserId = req.session.user?.id;
+    if (!sessionUserId) {
+      return res.status(401);
+    }
+
+    for (let destinationId of destinationsIds) {
+      const destination = await Destination.findOne({
+        where: {
+          id: destinationId,
+          userId: sessionUserId
+        },
+      });
+      if (!destination) {
+        return res.status(403);
+      }
+      destination.destroy();
     }
     return res.redirect("/destinations");
   }

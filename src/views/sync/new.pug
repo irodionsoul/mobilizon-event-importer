@@ -12,7 +12,7 @@ block content
         select(name="sourceId")
           each source in sources 
             option(value=source.id) #{ source.name }
-        span #{__('towards')}
+        span #{__('and publish on')}
         select(name="destinationId")
           each destination in destinations 
             option(value=destination.id) #{ destination.name }

@@ -21,6 +21,9 @@ block content
                 height=50,
                 width=50
               )
+            else 
+              div.h-12.w-12.rounded-full
+                include ../icons/account.svg
             div
               p.font-bold= profile.name
               p.text-sm @#{ profile.preferredUsername }
@@ -41,6 +44,9 @@ block content
                 height=50,
                 width=50
               )
+            else 
+              div.h-12.w-12.rounded-full
+                include ../icons/account_group.svg
             div
               p.font-bold= membership.parent.name
               p.text-sm @#{ membership.parent.preferredUsername }

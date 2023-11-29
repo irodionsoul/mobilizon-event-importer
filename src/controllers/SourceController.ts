@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { body, validationResult } from "express-validator";
+import { body, oneOf, validationResult } from "express-validator";
 import { SOURCE_TYPES, SyncSource } from "../models/sync.js";
 import { checkLogin } from "../middlewares/auth.js";
 import { FacebookUser } from "../models/index.js";
@@ -78,6 +78,39 @@ SourceController.post(
       userId: user.id,
     });
     syncSource.save();
+    return res.redirect("/sources");
+  }
+);
+
+SourceController.post(
+  "/delete",
+  oneOf([body("sources").isString().notEmpty(), body("sources").isArray()]),
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() });
+    }
+    let sourcesIds = req.body.sources;
+    if (!Array.isArray(sourcesIds)) {
+      sourcesIds = [sourcesIds];
+    }
+    const sessionUserId = req.session.user?.id;
+    if (!sessionUserId) {
+      return res.status(401);
+    }
+
+    for (let sourceId of sourcesIds) {
+      const syncSource = await SyncSource.findOne({
+        where: {
+          id: sourceId,
+          userId: sessionUserId
+        },
+      });
+      if (!syncSource) {
+        return res.status(403);
+      }
+      syncSource.destroy();
+    }
     return res.redirect("/sources");
   }
 );

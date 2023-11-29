@@ -4,13 +4,16 @@ block title
   | #{ templatedTitle('Synchronisations') }
 
 block content
-  form(action="/syncs/delete", method="POST")
-    ul.my-6
-      each sync in syncs
-        li.flex.items-center.justify-center.gap-6
-          label.flex.items-center.gap-2.flex-1
-            input.peer(type="checkbox", name="syncs", value=sync.id)
-            .border.p-2.flex.gap-2.items-center
+  if syncs.length === 0
+    p #{ __("You have no syncs set up yet, do you want to create a new one?")}
+  else
+    form(action="/syncs/delete", method="POST")
+      ul.my-6
+        each sync in syncs
+          li.flex.items-center.justify-center.gap-6
+            label.flex.items-center.gap-2.flex-1
+              input.peer(type="checkbox", name="syncs", value=sync.id)
+              .border.p-2.flex.gap-2.items-center
               if sync.source.image
                 img.w-12.h-12.rounded-full(src=sync.source.image, alt="")
               div
@@ -29,28 +32,30 @@ block content
                   default
                     p #{ __('Generic') }
                 a.text-sm.text-gray(href=sync.source.url, target="_blank") 🔗 #{ sync.source.url }
-            p ▶️
-            .border.p-2.flex.gap-2.items-center
-              if sync.destination.imageUrl
-                img.w-12.h-12.rounded-full(
-                  src=sync.destination.imageUrl,
-                  height=50,
-                  width=50
-                )
-              div
-                p.text-lg #{ sync.destination.name }
-                case sync.destination.type
-                  when 'MBZ_DESTINATION'
-                    p #{ __('Mobilizon') }
-                  when 'WEBHOOK_DESTINATION'
-                    p #{ __('Webhook') }
-                a.text-sm.text-gray(
-                  href=sync.destination.targetUrl,
-                  target="_blank"
-                ) 🔗 #{ sync.destination.targetUrl }
-      if syncs.length > 0
-        button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
-          type="submit"
-        ) #{ __('Delete sync') }
+              p ▶️
+              .border.p-2.flex.gap-2.items-center
+                if sync.destination.imageUrl
+                  img.w-12.h-12.rounded-full(
+                    src=sync.destination.imageUrl,
+                    height=50,
+                    width=50
+                  )
+                div
+                  p.text-lg #{ sync.destination.name }
+                  case sync.destination.type
+                    when 'MBZ_DESTINATION'
+                      p #{ __('Mobilizon') }
+                    when 'WEBHOOK_DESTINATION'
+                      p #{ __('Webhook') }
+                  a.text-sm.text-gray(
+                    href=sync.destination.targetUrl,
+                    target="_blank"
+                  ) 🔗 #{ sync.destination.targetUrl }
+        if syncs.length > 0
+          button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
+            type="submit"
+          ) #{ __('Delete sync') }
   p
-    a(href="/syncs/new") #{ __('Add new sync') }
+    a.inline-flex.items-center.justify-center.px-5.py-3.mr-3.text-base.font-medium.text-center.text-white.rounded-lg.bg-mbz-purple-500.hover_bg-mbz-purple-700.focus_ring-4.focus_ring-mbz-purple-300.dark_focus_ring-mbz-purple-900(
+          href="/syncs/new"
+        ) #{ __('Add new sync') }

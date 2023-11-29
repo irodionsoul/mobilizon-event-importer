@@ -32,9 +32,12 @@ export class Schema implements Importer {
       ...element,
       eventStatus: (element["eventStatus"] ?? "").slice(19),
       eventAttendanceMode: (element["eventAttendanceMode"] ?? "").slice(19),
+      startDate: new Date(element.startDate),
+      endDate: new Date(element.endDate),
       tags: [] as string[],
       image: this.absoluteUrl(Array.isArray(element.image) && element.image.length > 0 ? element.image[0] : element.image, url),
       description: sanitizeHtml(element['description']),
+      url,
       location: {
         ...element.location,
         address: {
