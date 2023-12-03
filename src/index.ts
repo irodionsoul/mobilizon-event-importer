@@ -60,7 +60,7 @@ app.use(
   session({
     resave: true,
     saveUninitialized: true,
-    secret: "yolo",
+    secret: config.SECRET,
     store: new FileStore({}),
   }),
 );
