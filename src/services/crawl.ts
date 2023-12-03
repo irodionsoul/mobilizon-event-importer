@@ -55,14 +55,14 @@ export async function crawlURL(
     event = (await fb.importEvent(url)).result;
     title = event?.name;
   } else if (facebookIds?.[1]) {
-    const page = await producePageInformation(facebookIds?.[1]);
-    // @ts-ignore
-    return {
-      organizer: page,
-      title: "Events for Facebook page",
-      originUrl: url,
-      sourceType: SOURCE_TYPES.FB_SOURCE,
-    };
+    // const page = await producePageInformation(facebookIds?.[1]);
+    // // @ts-ignore
+    // return {
+    //   organizer: page,
+    //   title: "Events for Facebook page",
+    //   originUrl: url,
+    //   sourceType: SOURCE_TYPES.FB_SOURCE,
+    // };
   } else if (await isUrlICS(url)) {
     const ics = new ICalendar();
     await ics.downloadData(url);
