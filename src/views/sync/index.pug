@@ -12,7 +12,11 @@ block content
         each sync in syncs
           li.flex.items-center.justify-center.gap-6
             label.flex.items-center.gap-2.flex-1
-              input.peer.border.p-2.flex.gap-2.items-center(type="checkbox", name="syncs", value=sync.id)
+              input.peer.border.p-2.flex.gap-2.items-center(
+                type="checkbox",
+                name="syncs",
+                value=sync.id
+              )
               if sync.source.image
                 img.w-12.h-12.rounded-full(src=sync.source.image, alt="")
               div

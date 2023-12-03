@@ -9,19 +9,35 @@ html.h-full(lang="fr")
     block scripts
     link(rel="stylesheet", href="/output.css")
     link(rel="apple-touch-icon", sizes="180x180", href="/apple-touch-icon.png")
-    link(rel="icon", type="image/png", sizes="32x32", href="/favicon-32x32.png")
-    link(rel="icon", type="image/png", sizes="16x16", href="/favicon-16x16.png")
-    meta(name="description", content=__('Simply import your events to Mobilizon'))
-    meta(property="og:site_name", content=__('Mobilizon importer service'))
-    meta(property="og:title" content=__('Mobilizon importer service'))
-    meta(property="og:image" content="/multiple-imports-icon.png")
-    meta(property="og:image:type" content="image/png")
-    meta(property="og:image:width" content="256")
-    meta(property="og:image:height" content="244")
-    meta(name="twitter:card" content="summary_large_image")
-    meta(name="twitter:title" content=__('Mobilizon importer service'))
-    meta(name="twitter:description" content=__('Simply import your events to Mobilizon'))
-    meta(name="twitter:image" content="/multiple-imports-icon.png")
+    link(
+      rel="icon",
+      type="image/png",
+      sizes="32x32",
+      href="/favicon-32x32.png"
+    )
+    link(
+      rel="icon",
+      type="image/png",
+      sizes="16x16",
+      href="/favicon-16x16.png"
+    )
+    meta(
+      name="description",
+      content=__("Simply import your events to Mobilizon")
+    )
+    meta(property="og:site_name", content=__("Mobilizon importer service"))
+    meta(property="og:title", content=__("Mobilizon importer service"))
+    meta(property="og:image", content="/multiple-imports-icon.png")
+    meta(property="og:image:type", content="image/png")
+    meta(property="og:image:width", content="256")
+    meta(property="og:image:height", content="244")
+    meta(name="twitter:card", content="summary_large_image")
+    meta(name="twitter:title", content=__("Mobilizon importer service"))
+    meta(
+      name="twitter:description",
+      content=__("Simply import your events to Mobilizon")
+    )
+    meta(name="twitter:image", content="/multiple-imports-icon.png")
     block head
   body.bg-white.dark_bg-slate-900.text-slate-500.dark_text-slate-400.h-full.flex.flex-col
     nav.container.justify-between.flex.flex-col.gap-2.lg_flex-row.mx-auto.sticky.w-full.bg-white_95.pt-2
@@ -80,19 +96,29 @@ html.h-full(lang="fr")
           div
             h2.mt-4.mb-3.text-2xl #{ __('Contact us!') }
             p.flex.flex-wrap.gap-2
-              a.inline-flex.items-center.gap-1(href="https://twitter.com/@joinmobilizon", rel="me")
+              a.inline-flex.items-center.gap-1(
+                href="https://twitter.com/@joinmobilizon",
+                rel="me"
+              )
                 span.h-4.w-4
                   include icons/twitter.svg
                 span JoinMobilizon
-              a.inline-flex.items-center.gap-1(rel="me", href="https://framapiaf.org/@mobilizon")
+              a.inline-flex.items-center.gap-1(
+                rel="me",
+                href="https://framapiaf.org/@mobilizon"
+              )
                 span.h-4.w-4
                   include icons/mastodon.svg
                 span Mobilizon
-              a.inline-flex.items-center.gap-1(href="https://framagit.org/framasoft/mobilizon")
+              a.inline-flex.items-center.gap-1(
+                href="https://framagit.org/framasoft/mobilizon"
+              )
                 span.h-4.w-4
                   include icons/gitlab.svg
                 span #{ __('Source') }
-              a.inline-flex.items-center.gap-1(href="https://framacolibri.org/c/mobilizon/39")
+              a.inline-flex.items-center.gap-1(
+                href="https://framacolibri.org/c/mobilizon/39"
+              )
                 span.h-4.w-4
                   include icons/forum.svg
                 span #{ __('Forum') }
@@ -103,7 +129,9 @@ html.h-full(lang="fr")
                 span.h-4.w-4
                   include icons/matrix.svg
                 span #{ __('Chat') }
-              a.inline-flex.items-center.gap-1(href="https://joinmobilizon.org/news")
+              a.inline-flex.items-center.gap-1(
+                href="https://joinmobilizon.org/news"
+              )
                 span.h-4.w-4
                   include icons/email.svg
                 span #{ __('Subscribe to the newsletter') }

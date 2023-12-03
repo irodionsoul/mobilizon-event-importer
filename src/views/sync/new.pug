@@ -6,7 +6,9 @@ block title
 block content
   p= total
   if sources.length > 0 && destinations.length > 0
-    form.mt-8.mb-4.max-w-3xl.m-auto.px-2.flex.flex-col.items-center.gap-4(method="POST")
+    form.mt-8.mb-4.max-w-3xl.m-auto.px-2.flex.flex-col.items-center.gap-4(
+      method="POST"
+    )
       .flex.flex-wrap.items-center.gap-2
         span #{ __('Import from') }
         select(name="sourceId")

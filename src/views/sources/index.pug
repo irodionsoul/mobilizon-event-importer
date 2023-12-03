@@ -10,7 +10,11 @@ block content
     form(action="/sources/delete", method="POST")
       each source in sources
         label.flex.items-center.gap-2.flex-1
-          input.peer.border.p-2.flex.gap-2.items-center(type="checkbox", name="sources", value=source.id)
+          input.peer.border.p-2.flex.gap-2.items-center(
+            type="checkbox",
+            name="sources",
+            value=source.id
+          )
           li.flex.gap-2.my-3
             if source.image
               img.w-16.h-16.rounded-full(src=source.image, alt="")
