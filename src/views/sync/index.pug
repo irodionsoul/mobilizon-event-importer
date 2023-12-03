@@ -5,15 +5,14 @@ block title
 
 block content
   if syncs.length === 0
-    p #{ __("You have no syncs set up yet, do you want to create a new one?")}
+    p #{ __("You have no syncs set up yet, do you want to create a new one?") }
   else
     form(action="/syncs/delete", method="POST")
       ul.my-6
         each sync in syncs
           li.flex.items-center.justify-center.gap-6
             label.flex.items-center.gap-2.flex-1
-              input.peer(type="checkbox", name="syncs", value=sync.id)
-              .border.p-2.flex.gap-2.items-center
+              input.peer.border.p-2.flex.gap-2.items-center(type="checkbox", name="syncs", value=sync.id)
               if sync.source.image
                 img.w-12.h-12.rounded-full(src=sync.source.image, alt="")
               div
@@ -52,10 +51,6 @@ block content
                     target="_blank"
                   ) 🔗 #{ sync.destination.targetUrl }
         if syncs.length > 0
-          button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
-            type="submit"
-          ) #{ __('Delete sync') }
+          button.button-outlined(type="submit") #{ __('Delete sync') }
   p
-    a.inline-flex.items-center.justify-center.px-5.py-3.mr-3.text-base.font-medium.text-center.text-white.rounded-lg.bg-mbz-purple-500.hover_bg-mbz-purple-700.focus_ring-4.focus_ring-mbz-purple-300.dark_focus_ring-mbz-purple-900(
-          href="/syncs/new"
-        ) #{ __('Add new sync') }
+    a.button-primary(href="/syncs/new") #{ __('Add new sync') }

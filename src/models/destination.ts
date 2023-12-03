@@ -1,8 +1,19 @@
-import { AllowNull, Table, Column, Model, BelongsTo, CreatedAt, UpdatedAt, ForeignKey, HasMany, DataType } from 'sequelize-typescript';
-import { User } from './user.js';
-import { SyncRelation } from './sync.js';
+import {
+  AllowNull,
+  Table,
+  Column,
+  Model,
+  BelongsTo,
+  CreatedAt,
+  UpdatedAt,
+  ForeignKey,
+  HasMany,
+  DataType,
+} from "sequelize-typescript";
+import { User } from "./user.js";
+import { SyncRelation } from "./sync.js";
 
-@Table({ tableName: 'destinations' })
+@Table({ tableName: "destinations" })
 export class Destination extends Model {
   @Column(DataType.STRING)
   declare targetUrl: string;
@@ -23,10 +34,10 @@ export class Destination extends Model {
   @UpdatedAt
   declare updatedAt: Date;
 
-  @HasMany(() => SyncRelation, 'destinationId')
-  declare syncRelations: ReturnType<() => SyncRelation>;;
+  @HasMany(() => SyncRelation, "destinationId")
+  declare syncRelations: ReturnType<() => SyncRelation>;
 
-  @BelongsTo(() => User, 'userId')
+  @BelongsTo(() => User, "userId")
   declare user: ReturnType<() => User>;
 
   @ForeignKey(() => User)

@@ -4,7 +4,7 @@
   "description": "",
   "main": "dist/src/index.js",
   "scripts": {
-    "dev": "cp -r src/views dist/src && cp -r src/locales dist/src && nodemon --ignore 'src/*' --ignore 'sessions'",
+    "dev": "cp -r src/views dist/src && cp -r public/* dist/ && cp -r src/locales dist/src && nodemon --ignore 'src/*' --ignore 'sessions'",
     "build": "tsc",
     "build:watch": "tsc -w",
     "start": "node dist/src/index.js"
@@ -17,10 +17,9 @@
     "@prettier/plugin-pug": "^3.0.0",
     "@tailwindcss/forms": "^0.5.4",
     "@tailwindcss/typography": "^0.5.9",
-    "@types/cors": "^2.8.13",
     "@types/express": "^4.17.17",
     "@types/express-session": "^1.17.7",
-    "@types/facebook-nodejs-business-sdk": "^15.0.2",
+    "@types/html-to-text": "^9.0.4",
     "@types/node": "^20.5",
     "@types/session-file-store": "^1.2.2",
     "@types/simple-oauth2": "^5.0.2",
@@ -42,18 +41,18 @@
     "@types/sanitize-html": "^2.9.5",
     "body-parser": "^1.20.2",
     "cheerio": "^1.0.0-rc.12",
-    "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-flash-message": "^3.0.2",
     "express-session": "^1.17.3",
     "express-validator": "^7.0.1",
     "facebook-event-scraper": "^0.0.13",
-    "facebook-nodejs-business-sdk": "^18.0.3",
     "graphql": "^16.8",
     "graphql-request": "^6.1.0",
+    "html-to-text": "^9.0.5",
     "i18n": "^0.15.1",
     "ical.js": "^1.5.0",
+    "ics": "^3.5.0",
     "jsdom": "^23.0.0",
     "linkify-string": "^4.1.1",
     "linkifyjs": "^4.1.1",
@@ -69,7 +68,6 @@
     "simple-oauth2": "^5.0.0",
     "sqlite3": "^5.1.4",
     "text-clipper": "^2.2.0",
-    "validator": "^13.11.0",
-    "webdriverio": "^8.15"
+    "validator": "^13.11.0"
   }
 }

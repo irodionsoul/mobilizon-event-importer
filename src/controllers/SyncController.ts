@@ -4,6 +4,10 @@ import { SyncRelation, SyncSource } from "../models/sync.js";
 import { Destination } from "../models/destination.js";
 import { UniqueConstraintError } from "sequelize";
 import { checkLogin } from "../middlewares/auth.js";
+import { crawlURL } from "../services/crawl.js";
+import { crawlResultIsCrawlOrganizerType } from "../models/crawl_result.js";
+import { EventJoinOptions } from "../models/event.js";
+import { publishEvent } from "../services/publication.js";
 
 const SyncController = Router();
 
@@ -11,7 +15,9 @@ SyncController.use(checkLogin());
 
 SyncController.get("/new", async (req, res) => {
   const user = req.session.user;
-  if (!user) return;
+  if (!user) {
+    return res.status(401).render("errors/401");
+  }
   const sources = await SyncSource.findAll({
     where: {
       userId: user.id,
@@ -22,8 +28,6 @@ SyncController.get("/new", async (req, res) => {
       userId: user.id,
     },
   });
-  console.debug(sources);
-  console.debug(destinations);
 
   return res.render("sync/new", {
     sources,
@@ -40,17 +44,18 @@ SyncController.post(
     .custom((input: string) => {
       return (
         input.match(
-          /^P(([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\.?[0-9]+)?S)?)?)?$/
+          /^P(([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+(\.?[0-9]+)?S)?)?)?$/,
         ) !== null
       );
     }),
+  body("setParticipationToOrigin").isBoolean().optional(),
   async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
     }
     if (!req.session.user?.id) {
-      return res.status(401);
+      return res.status(401).render("errors/401");
     }
     const source = await SyncSource.findOne({
       where: {
@@ -68,11 +73,17 @@ SyncController.post(
       return res.status(403).json({ errors: errors.array() });
     }
 
+    console.debug(
+      "setParticipationToOrigin val",
+      req.body.setParticipationToOrigin ?? false,
+    );
+
     try {
       const syncRelation = new SyncRelation({
         sourceId: req.body.sourceId,
         destinationId: req.body.destinationId,
         refreshRate: req.body.refreshRate,
+        setParticipationToOrigin: req.body.setParticipationToOrigin ?? false,
       });
       await syncRelation.save();
     } catch (e) {
@@ -83,7 +94,7 @@ SyncController.post(
       }
     }
     return res.redirect("/");
-  }
+  },
 );
 
 SyncController.post(
@@ -92,7 +103,11 @@ SyncController.post(
   async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
+      res.flash(
+        "error",
+        res.__("You need to select at least one sync to delete"),
+      );
+      return res.redirect("/");
     }
     let syncIds = req.body.syncs;
     if (!Array.isArray(syncIds)) {
@@ -100,7 +115,7 @@ SyncController.post(
     }
     const sessionUserId = req.session.user?.id;
     if (!sessionUserId) {
-      return res.status(401);
+      return res.status(401).render("errors/401");
     }
 
     for (let syncId of syncIds) {
@@ -129,7 +144,86 @@ SyncController.post(
       sync.destroy();
     }
     return res.redirect("/");
-  }
+  },
+);
+
+SyncController.post(
+  "/import",
+  body("sourceURL").isURL(),
+  body("destinationId").isNumeric(),
+  body("setParticipationToOrigin").isBoolean().optional(),
+  async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      errors.array().forEach((error) => {
+        if (error.type === "field" && error.path === "sourceURL") {
+          res.flash(
+            "error",
+            res.__("The sourceURL parameter does not seem to be an URL"),
+          );
+        }
+        if (error.type === "field" && error.path === "destinationId") {
+          res.flash(
+            "error",
+            res.__(
+              "The destinationId parameter does not seem to be a valid number",
+            ),
+          );
+        }
+      });
+      return res.status(400).render("crawl");
+    }
+    if (!req.session.user?.id) {
+      return res.status(401).render("errors/401");
+    }
+    const destination = await Destination.findOne({
+      where: {
+        id: req.body.destinationId,
+        userId: req.session.user.id,
+      },
+    });
+    if (!destination) {
+      res.flash("error", res.__("Unable to find the given destination"));
+      return res.status(400).render("crawl");
+    }
+
+    const url = req.body.sourceURL;
+
+    console.debug(
+      "setParticipationToOrigin val",
+      req.body.setParticipationToOrigin ?? false,
+    );
+
+    const result = await crawlURL(url);
+    if (crawlResultIsCrawlOrganizerType(result)) {
+      res.flash("error", res.__("URL should not link to an organizer page"));
+      return res.status(400).render("crawl");
+    }
+    const eventToPublish = result.event;
+    if (!eventToPublish) {
+      res.flash("error", res.__("Event not found from URL"));
+      return res.status(400).render("crawl");
+    }
+
+    // If we don't want to set the origin to remote, reset external participation options to default
+    if (!req.body.setParticipationToOrigin) {
+      eventToPublish.externalParticipationUrl = undefined;
+      eventToPublish.joinOptions = EventJoinOptions.FREE;
+    }
+
+    const publishedEvent = await publishEvent(
+      eventToPublish,
+      destination,
+      Number(req.session.user.id),
+    );
+
+    if (!publishedEvent) {
+      res.flash("error", res.__("Unable to publish event"));
+      return res.status(400).render("crawl");
+    }
+
+    return res.redirect("/");
+  },
 );
 
 export { SyncController };

@@ -1,43 +1,46 @@
 import { Destination } from "../models/destination.js";
 import { SyncRelation, SyncSource } from "../models/sync.js";
 import { Op } from "sequelize";
-import { performEventSync } from '../services/syncher.js';
+import { performEventSync } from "../services/syncher.js";
 
 export class SyncScheduler {
-
   protected schedulerIntervalMs = 5 * 60 * 1000; // 5 min
 
-  private static instance: SyncScheduler
+  private static instance: SyncScheduler;
 
   // @ts-ignore
-  private interval: NodeJS.Timeout
-  private isRunning = false
+  private interval: NodeJS.Timeout;
+  private isRunning = false;
 
-  enable () {
-    if (!this.schedulerIntervalMs) throw new Error('Interval is not correctly set.')
+  enable() {
+    if (!this.schedulerIntervalMs)
+      throw new Error("Interval is not correctly set.");
 
-    this.interval = setInterval(() => this.execute(), this.schedulerIntervalMs)
+    this.interval = setInterval(() => this.execute(), this.schedulerIntervalMs);
   }
 
-  disable () {
-    clearInterval(this.interval)
+  disable() {
+    clearInterval(this.interval);
   }
 
-  async execute () {
+  async execute() {
     if (this.isRunning === true) {
-      console.info('Do not run scheduler %s because the process is already running.', this.constructor.name)
-      return
+      console.info(
+        "Do not run scheduler %s because the process is already running.",
+        this.constructor.name,
+      );
+      return;
     }
 
-    this.isRunning = true
-    console.info('Starting SyncScheduler')
+    this.isRunning = true;
+    console.info("Starting SyncScheduler");
 
     try {
-      await this.doPerformSync()
+      await this.doPerformSync();
     } catch (err) {
-      console.error(err, 'Cannot execute %s scheduler.', this.constructor.name)
+      console.error(err, "Cannot execute %s scheduler.", this.constructor.name);
     } finally {
-      this.isRunning = false
+      this.isRunning = false;
     }
   }
 
@@ -48,47 +51,53 @@ export class SyncScheduler {
         lastSyncedAt: {
           [Op.or]: {
             [Op.eq]: null,
-            [Op.lt]: new Date ((new Date()).getTime() - 6 * 1000)
-          }
-        }
+            [Op.lt]: new Date(new Date().getTime() - 6 * 1000),
+          },
+        },
       },
     });
-    console.debug(`Found ${syncs.length} syncs to perform`)
-    syncs.forEach(this.handleSync)
+    console.debug(`Found ${syncs.length} syncs to perform`);
+    syncs.forEach(this.handleSync);
   }
 
   async handleSync(sync: SyncRelation) {
     try {
       await performEventSync(sync);
-      SyncRelation.update({
-        lastSyncedAt: new Date(),
-        lastSyncErrorMessage: null
-      }, {
-        where: {
-          [Op.and]: {
-            sourceId: sync.sourceId,
-            destinationId: sync.destinationId
-          }
-        }
-      })
+      SyncRelation.update(
+        {
+          lastSyncedAt: new Date(),
+          lastSyncErrorMessage: null,
+        },
+        {
+          where: {
+            [Op.and]: {
+              sourceId: sync.sourceId,
+              destinationId: sync.destinationId,
+            },
+          },
+        },
+      );
     } catch (e) {
       console.error(e);
-      SyncRelation.update({
-        lastSyncedAt: new Date(),
-        // @ts-ignore
-        lastSyncErrorMessage: e.toString()
-      }, {
-        where: {
-          [Op.and]: {
-            sourceId: sync.sourceId,
-            destinationId: sync.destinationId
-          }
-        }
-      })
+      SyncRelation.update(
+        {
+          lastSyncedAt: new Date(),
+          // @ts-ignore
+          lastSyncErrorMessage: e.toString(),
+        },
+        {
+          where: {
+            [Op.and]: {
+              sourceId: sync.sourceId,
+              destinationId: sync.destinationId,
+            },
+          },
+        },
+      );
     }
   }
 
-  static get Instance () {
-    return this.instance || (this.instance = new this())
+  static get Instance() {
+    return this.instance || (this.instance = new this());
   }
 }

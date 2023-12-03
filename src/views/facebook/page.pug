@@ -1,7 +1,7 @@
 extends ../index.pug
 
 block title
-  | #{templatedTitle('Facebook page - {name}', { name: page.name })}
+  | #{ templatedTitle('Facebook page - {name}', { name: page.name }) }
 
 block content
   form(action="/sources/new", method="POST")
@@ -13,7 +13,10 @@ block content
   .bg-slate-200.dark_bg-slate-700.dark_text-white.p-2
     a(href=page.link, target="_blank")
       if page.picture
-        img.w-36.h-36.rounded-full.mx-auto.object-cover(src=page.picture.data.url, alt="")
+        img.w-36.h-36.rounded-full.mx-auto.object-cover(
+          src=page.picture.data.url,
+          alt=""
+        )
       h1.text-4xl.font-bold.text-center= page.name
     if page.about
       .prose.lg_prose-xl.dark_prose-invert !{ page.about }

@@ -1,6 +1,9 @@
 import fetch from "node-fetch";
 import { graphQLQuery } from "./mobilizon/graphql/index.js";
-import { LOGGED_USER_INFO, LOGGED_USER_PROFILES } from "./mobilizon/graphql/user.js";
+import {
+  LOGGED_USER_INFO,
+  LOGGED_USER_PROFILES,
+} from "./mobilizon/graphql/user.js";
 import {
   CREATE_EVENT,
   INTERACT,
@@ -32,7 +35,7 @@ export async function registerApplication(
   name: string,
   redirect_uris: string[],
   scopes: string,
-  website: string | undefined = undefined
+  website: string | undefined = undefined,
 ): Promise<Application | undefined> {
   const data = new URLSearchParams();
   data.append("name", name);
@@ -66,7 +69,7 @@ export async function registerApplication(
 
 export async function userInfo(
   host: string,
-  authToken: MobilizonOAuthApplicationToken
+  authToken: MobilizonOAuthApplicationToken,
 ) {
   return (
     await graphQLQuery<{
@@ -77,18 +80,18 @@ export async function userInfo(
 
 export async function userProfiles(
   host: string,
-  authToken: MobilizonOAuthApplicationToken
+  authToken: MobilizonOAuthApplicationToken,
 ) {
   return (
     await graphQLQuery<{
-      loggedUser: Pick<ILoggedUser, 'id'|'actors'>;
+      loggedUser: Pick<ILoggedUser, "id" | "actors">;
     }>(host, authToken, LOGGED_USER_PROFILES)
   ).loggedUser;
 }
 
 export async function userMemberships(
   host: string,
-  authToken: MobilizonOAuthApplicationToken
+  authToken: MobilizonOAuthApplicationToken,
 ) {
   return (
     await graphQLQuery<{
@@ -112,16 +115,16 @@ interface AddressInput {
 }
 
 export enum EventStatus {
-  TENTATIVE = 'TENTATIVE',
-  CONFIRMED = 'CONFIRMED',
-  CANCELLED = 'CANCELLED'
+  TENTATIVE = "TENTATIVE",
+  CONFIRMED = "CONFIRMED",
+  CANCELLED = "CANCELLED",
 }
 
 export interface EventOptionsInput {
-  maximumAttendeeCapacity?: number
-  remainingAttendeeCapacity?: number
-  timezone?: string
-  isOnline?: boolean
+  maximumAttendeeCapacity?: number;
+  remainingAttendeeCapacity?: number;
+  timezone?: string;
+  isOnline?: boolean;
 }
 
 export interface EventVariables {
@@ -131,7 +134,7 @@ export interface EventVariables {
   description: string;
   beginsOn: Date;
   endsOn?: Date;
-  status?: EventStatus
+  status?: EventStatus;
   // visibility?: EventVisibility
   // joinOptions?: EventJoinOptions
   externalParticipationUrl?: string;
@@ -142,7 +145,7 @@ export interface EventVariables {
   phoneAddress?: string;
   // category?: EventCategory
   physicalAddress?: AddressInput;
-  options?: EventOptionsInput
+  options?: EventOptionsInput;
   // contacts?: Contact[]
   // metadata?: EventMetadataInput[]
 }
@@ -150,7 +153,7 @@ export interface EventVariables {
 export async function createEvent(
   host: string,
   authToken: MobilizonOAuthApplicationToken,
-  eventVariables: EventVariables
+  eventVariables: EventVariables,
 ) {
   return await graphQLQuery<
     {
@@ -163,7 +166,7 @@ export async function createEvent(
 export async function updateEvent(
   host: string,
   authToken: MobilizonOAuthApplicationToken,
-  eventVariables: EventVariables & { id: string }
+  eventVariables: EventVariables & { id: string },
 ) {
   return await graphQLQuery<{
     updateEvent: IEvent;
@@ -173,7 +176,7 @@ export async function updateEvent(
 export async function searchEventByUrl(
   host: string,
   authToken: MobilizonOAuthApplicationToken,
-  eventUrl: string
+  eventUrl: string,
 ) {
   return await graphQLQuery<{
     interact: TypeNamed<{ id: string }, "Group" | "Event">;

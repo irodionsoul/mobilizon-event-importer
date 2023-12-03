@@ -41,6 +41,7 @@ module.exports = {
         },
         syncRelationId: {
           type: Sequelize.DataTypes.INTEGER,
+          onDelete: "CASCADE",
           references: {
             model: {
               tableName: "sync_relations",
@@ -54,7 +55,7 @@ module.exports = {
         ["sourceUrl", "publishedUrl"],
         {
           unique: true,
-        }
+        },
       );
 
       await transaction.commit();

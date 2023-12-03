@@ -8,10 +8,13 @@ html.h-full(lang="fr")
       | #{ title }
     block scripts
     link(rel="stylesheet", href="/output.css")
+    link(rel="apple-touch-icon", sizes="180x180", href="/apple-touch-icon.png")
+    link(rel="icon", type="image/png", sizes="32x32", href="/favicon-32x32.png")
+    link(rel="icon", type="image/png", sizes="16x16", href="/favicon-16x16.png")
     block head
   body.bg-white.dark_bg-slate-900.text-slate-500.dark_text-slate-400.h-full.flex.flex-col
-    nav.container.justify-between.flex.mx-auto.sticky.w-full.bg-white_95.pt-2
-      ul.flex.gap-3.items-center.text-xl
+    nav.container.justify-between.flex.flex-col.gap-2.lg_flex-row.mx-auto.sticky.w-full.bg-white_95.pt-2
+      ul.flex.flex-col.lg_flex-row.w-100.lg_w-auto.gap-3.items-center.text-xl
         li
           a.text-slate-900.dark_text-white.font-bold(href="/") #{ __('Mobilizon importer service') }
         if user
@@ -24,16 +27,16 @@ html.h-full(lang="fr")
             a(href="/facebook") #{ __('Facebook') }
 
       if user
-        .flex.gap-2
+        .flex.gap-2.justify-center
           if user.avatar
-            img.w-10.h-10.rounded-full.mx-auto(
-              src=user.avatar,
-              height=50,
-              width=50
-            )
+            img.w-10.h-10.rounded-full(src=user.avatar, height=50, width=50)
           div
             p.text-slate-900.font-semibold.dark_text-white #{ user.name }
-            p.leading-3.text-sm.text-slate-700.dark_text-slate-500 @#{ user.username }
+            p.leading-3.text-sm.text-slate-700.dark_text-slate-300 @#{ user.username }
+          a(href="/logout")
+            span.sr-only #{ __('Logout') }
+            .h-10.w-10
+              include icons/logout.svg
       block nav
     .container.mx-auto.mt-6.flex-1
       block flash
@@ -43,26 +46,68 @@ html.h-full(lang="fr")
         if successMessages.length > 0
           ul
             each message in successMessages
-              li.p-4.mb-4.text-sm.text-green-800.rounded-lg.bg-green-50.dark_bg-gray-800.dark_text-green-400(
+              li.flash-message.text-green-800.bg-green-50.dark_bg-gray-800.dark_text-green-400(
                 role="alert"
               )= message
         if warningMessages.length > 0
           ul
             each message in warningMessages
-              li.p-4.mb-4.text-sm.text-yellow-800.rounded-lg.bg-yellow-50.dark_bg-gray-800.dark_text-yellow-400(
+              li.flash-message.text-yellow-800.bg-yellow-50.dark_bg-gray-800.dark_text-yellow-400(
                 role="alert"
               )= message
         if errorMessages.length > 0
           ul
             each message in errorMessages
-              li.p-4.mb-4.text-sm.text-red-800.rounded-lg.bg-red-50.dark_bg-gray-800.dark_text-red-400(
+              li.flash-message.text-red-800.bg-red-50.dark_bg-gray-800.dark_text-red-400(
                 role="alert"
               )= message
-      main
+      main.px-2
         block content
-    footer.shrink-0.h-20.bg-amber-100
+    footer.shrink-0.bg-mbz-yellow-400.dark_bg-mbz-purple-300.text-slate-800.pb-6.px-2
       block footer
-        .container.mx-auto
-          | --
-          br
-          | #{ __('{{year}} The Mobilizon contributors', { year: 2023 }) }
+        .container.mx-auto.flex.flex-wrap.gap-6.justify-around
+          div
+            h2.mt-4.mb-3.text-2xl #{ __('Contact us!') }
+            p.flex.flex-wrap.gap-2
+              a.inline-flex.items-center.gap-1(href="https://twitter.com/@joinmobilizon", rel="me")
+                span.h-4.w-4
+                  include icons/twitter.svg
+                span JoinMobilizon
+              a.inline-flex.items-center.gap-1(rel="me", href="https://framapiaf.org/@mobilizon")
+                span.h-4.w-4
+                  include icons/mastodon.svg
+                span Mobilizon
+              a.inline-flex.items-center.gap-1(href="https://framagit.org/framasoft/mobilizon")
+                span.h-4.w-4
+                  include icons/gitlab.svg
+                span #{ __('Source') }
+              a.inline-flex.items-center.gap-1(href="https://framacolibri.org/c/mobilizon/39")
+                span.h-4.w-4
+                  include icons/forum.svg
+                span #{ __('Forum') }
+              a.inline-flex.items-center.gap-1(
+                href="https://matrix.to/#/#Mobilizon:matrix.org",
+                rel="nofollow"
+              )
+                span.h-4.w-4
+                  include icons/matrix.svg
+                span #{ __('Chat') }
+              a.inline-flex.items-center.gap-1(href="https://joinmobilizon.org/news")
+                span.h-4.w-4
+                  include icons/email.svg
+                span #{ __('Subscribe to the newsletter') }
+            h2.mt-4.mb-3.text-2xl #{ __('About') }
+            p.flex.flex-wrap.gap-2
+              a(href="https://framasoft.org/legals") #{ __('Legal Information') }
+              a(href="/about#credits") #{ __('Credits') }
+              a(href="/about#license") #{ __('License') }
+              a(href="/about#icons") #{ __('Icons') }
+            p
+              | !{ __('© {{year}} {{{framasoft}}} and the Mobilizon contributors', { year: 2023, framasoft: `<a href="https://framasoft.org">Framasoft</a>` }) } 
+              a(
+                href="https://framagit.org/framasoft/joinmobilizon/event-importer/"
+              ) AGPL-3.0
+          div
+            p.mt-4.mx-auto.h-16.fill-mbz-purple.dark_fill-mbz-yellow
+              include icons/logo-mbz-yellow.svg
+            img.mt-4.mx-auto.h-24(src="/mbz-footer.png", alt="")

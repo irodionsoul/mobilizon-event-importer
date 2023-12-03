@@ -16,4 +16,4 @@ const portSuffix = () => {
 export const endpointUrl = (req: Request) =>
   `${req.protocol}://${req.hostname}${portSuffix()}`;
 
-export const httpProtocol = () => isRunningOnHttps() ? 'https' : 'http';
+export const httpProtocol = () => (isRunningOnHttps() ? "https" : "http");

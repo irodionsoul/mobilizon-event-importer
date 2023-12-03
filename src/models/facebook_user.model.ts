@@ -1,12 +1,23 @@
-import { Table, Column, Model, BelongsTo, CreatedAt, UpdatedAt, ForeignKey, DataType, AllowNull, Index } from 'sequelize-typescript';
-import { User } from './user.js';
+import {
+  Table,
+  Column,
+  Model,
+  BelongsTo,
+  CreatedAt,
+  UpdatedAt,
+  ForeignKey,
+  DataType,
+  AllowNull,
+  Index,
+} from "sequelize-typescript";
+import { User } from "./user.js";
 
-@Table({ tableName: 'fb_users' })
+@Table({ tableName: "fb_users" })
 export class FacebookUser extends Model {
   @AllowNull(false)
   @Index({
-    name: 'fb_users_fb_id_user_id',
-    unique: true
+    name: "fb_users_fb_id_user_id",
+    unique: true,
   })
   @Column(DataType.STRING)
   declare fbId: string;
@@ -26,11 +37,11 @@ export class FacebookUser extends Model {
   @UpdatedAt
   declare updatedAt: Date;
 
-  @BelongsTo(() => User, 'userId')
+  @BelongsTo(() => User, "userId")
   declare user: ReturnType<() => User>;
 
   @ForeignKey(() => User)
-  @Index('fb_users_fb_id_user_id')
+  @Index("fb_users_fb_id_user_id")
   @Column(DataType.INTEGER)
   declare userId: number;
 }

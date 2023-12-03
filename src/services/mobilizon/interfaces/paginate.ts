@@ -1,4 +1,4 @@
 export interface Paginate<T> {
-    elements: T[];
-    total: number;
+  elements: T[];
+  total: number;
 }

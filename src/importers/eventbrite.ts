@@ -1,7 +1,7 @@
 import { Schema } from "./schema.js";
 import { jsonLDBlocks, parseHTML } from "../parsers/html.js";
 import { ImportResult } from "./importer.js";
-import { IEvent } from "../models/event.js";
+import { EventJoinOptions, IEvent } from "../models/event.js";
 import { downloadURL } from "../utils/http.js";
 import { IOrganizer } from "../models/organizer.js";
 
@@ -13,7 +13,7 @@ export class EventBrite extends Schema {
       console.debug("Improving Eventbrite event description");
       event.description =
         dom(
-          ".event-details__main:last-child .event-details__section-title + div"
+          ".event-details__main:last-child .event-details__section-title + div",
         ).html() ?? event.description;
 
       const tags: string[] = [];
@@ -38,7 +38,7 @@ export class EventBrite extends Schema {
     const groupPageDom = parseHTML(groupPageBody);
     const jsonLD = jsonLDBlocks(groupPageDom).flat();
     const organization = jsonLD.find(
-      (elem) => elem["@type"] === "Organization"
+      (elem) => elem["@type"] === "Organization",
     );
     const eventElementUrls = jsonLD
       .filter((elem) => elem["@type"] === "Event")
@@ -49,11 +49,13 @@ export class EventBrite extends Schema {
     const result = (await Promise.all(
       [...new Set(eventElementUrls)]
         .map(async (url) => (await this.importEvent(url)).result)
-        .filter(async (url) => (await url) !== null)
+        .filter(async (url) => (await url) !== null),
     )) as IEvent[];
     return Promise.resolve({
       result: {
-        events: result.filter((event) => event).filter(event => event.startDate > new Date()),
+        events: result
+          .filter((event) => event)
+          .filter((event) => event.startDate > new Date()),
         name: organization?.name ?? "Unknown organizer",
         url,
         image: organization?.logo,

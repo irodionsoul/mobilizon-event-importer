@@ -1,5 +1,4 @@
 import "dotenv/config";
-import cors from "cors";
 import express, { Application, NextFunction, Request, Response } from "express";
 import { config } from "./config.js";
 import { ExceptionsHandler } from "./middlewares/exceptions.handler.js";
@@ -8,6 +7,7 @@ import {
   CrawlController,
   DestinationController,
   FacebookController,
+  WebhookController,
   MobilizonOAuthController,
   SourceController,
   SyncController,
@@ -22,7 +22,7 @@ import clip from "text-clipper";
 import sessionFileStore from "session-file-store";
 import { sequelize } from "./db.js";
 import flash from "express-flash-message";
-import { I18n, type Replacements } from "i18n";
+import { I18n } from "i18n";
 import { SyncScheduler } from "./schedulers/SyncScheduler.js";
 import { FacebookUserSession } from "./services/facebook.js";
 import { Destination, SyncRelation, SyncSource } from "./models/index.js";
@@ -65,13 +65,13 @@ app.use(
     saveUninitialized: true,
     secret: "yolo",
     store: new FileStore({}),
-  })
+  }),
 );
 
 app.use(
   flash({
     sessionKeyName: "express-flash-message",
-  })
+  }),
 );
 
 /**
@@ -149,22 +149,17 @@ app.use(function (req: Request, res: Response, next: NextFunction) {
   next();
 });
 
-app.locals.templatedTitle = function () {
-  const key = Array.from(arguments).shift() as string;
-  return `${i18n.__.apply(null, [arguments[0], arguments as unknown as Replacements])} - ${i18n.__(
-    "Mobilizon importer service"
-  )}`;
-};
+app.use(function (req: Request, res: Response, next: NextFunction) {
+  res.locals.templatedTitle = function () {
+    // @ts-ignore
+    return `${res.__(...arguments)} - ${res.__("Mobilizon importer service")}`;
+  };
+  next();
+});
 
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "pug");
 app.engine("pug", pug.renderFile);
-
-/**
- * On dit à Express que l'on souhaite autoriser tous les noms de domaines
- * à faire des requêtes sur notre API.
- */
-app.use(cors());
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   res.locals.user = req.session.user;
@@ -176,6 +171,7 @@ app.use("/mobilizon/oauth", MobilizonOAuthController);
 if (facebookEnabled) {
   app.use("/facebook", FacebookController);
 }
+app.use("/webhook", WebhookController);
 app.use("/syncs", SyncController);
 app.use("/sources", SourceController);
 app.use("/destinations", DestinationController);
@@ -208,11 +204,25 @@ app.get("/", async (req: Request, res: Response) => {
     return res.render("sync/index", { syncs });
   }
 
-  return res.render("home", {
-    title: "Mobilizon importer service",
-    message: "Hello there!",
-    connections: [req.session.fbUser],
+  return res.render("home");
+});
+
+app.get("/logout", async (req: Request, res: Response, next: NextFunction) => {
+  req.session.user = undefined;
+  req.session.save(function (err) {
+    if (err) next(err);
+
+    // regenerate the session, which is good practice to help
+    // guard against forms of session fixation
+    req.session.regenerate(function (err) {
+      if (err) next(err);
+      res.redirect("/");
+    });
   });
+});
+
+app.get("/about", (req, res) => {
+  return res.render("about");
 });
 
 /**

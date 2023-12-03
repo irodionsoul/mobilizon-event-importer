@@ -15,7 +15,6 @@ export const LOGGED_USER_INFO = gql`
   }
 `;
 
-
 export const LOGGED_USER_PROFILES = gql`
   query LoggedUserProfiles {
     loggedUser {
@@ -24,6 +23,7 @@ export const LOGGED_USER_PROFILES = gql`
         avatar {
           url
         }
+        id
         preferredUsername
         name
         url

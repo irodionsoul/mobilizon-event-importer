@@ -26,12 +26,12 @@ module.exports = {
         scopes: Sequelize.DataTypes.STRING,
         createdAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         updatedAt: {
           allowNull: false,
-          type: Sequelize.DATE
-        }
+          type: Sequelize.DATE,
+        },
       });
       await queryInterface.createTable("mbz_oauth_application_tokens", {
         id: {
@@ -46,6 +46,7 @@ module.exports = {
         scopes: Sequelize.DataTypes.STRING,
         appId: {
           type: Sequelize.DataTypes.INTEGER,
+          onDelete: "CASCADE",
           references: {
             model: {
               tableName: "mbz_oauth_applications",
@@ -55,14 +56,15 @@ module.exports = {
         },
         createdAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         updatedAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         userId: {
           type: Sequelize.DataTypes.INTEGER,
+          onDelete: "CASCADE",
           references: {
             model: {
               tableName: "users",

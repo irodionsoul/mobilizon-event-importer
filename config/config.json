@@ -4,7 +4,8 @@
     "password": null,
     "database": "import_mbz_dev",
     "storage": "db/import_mbz_dev.db",
-    "dialect": "sqlite"
+    "dialect": "sqlite",
+    "logging": true
   },
   "test": {
     "username": "root",

@@ -1,19 +1,17 @@
 extends index.pug
 
 block title
-  | #{templatedTitle('Crawl an URL')}
+  | #{ templatedTitle('Crawl an URL') }
 
 block content
   h1.text-4xl #{ __('Crawl an URL') }
   p #{ __('You can provide any link to an event and we will try to extract information from it. Meetup and eventbrite groups are also supported. Direct links to Facebook Events are supported, but links to Facebook Pages are not. Links to iCalendar/ICS exports are also supported.') }
   form.mt-8.max-w-lg.mx-auto(method="POST")
     label(for="url")
-      span.text-gray-700 #{ __('URL') }
+      span.text-gray-700.dark_text-gray-100 #{ __('URL') }
       .flex.gap-2
         input#url.mt-1.block.w-full.rounded-md.border-gray-300.shadow-sm.focus_border-indigo-300.focus_ring.focus_ring-indigo-200.focus_ring-opacity-50(
           name="url",
           type="url"
         )
-        button.bg-slate-900.hover_bg-slate-700.focus_outline-none.focus_ring-2.focus_ring-slate-400.focus_ring-offset-2.focus_ring-offset-slate-50.text-white.font-semibold.h-12.px-6.rounded-lg.w-full.flex.items-center.justify-center.sm_w-auto.dark_bg-sky-500.dark_hover_bg-sky-400(
-          type="submit"
-        ) #{ __('Extract content') }
+        button.button-primary(type="submit") #{ __('Extract content') }

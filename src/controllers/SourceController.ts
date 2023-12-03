@@ -33,7 +33,6 @@ SourceController.get("/new", async (req, res) => {
       },
     });
 
-    
     for (let fbUser of facebookUsers) {
       const profile = await getUserProfile(fbUser.longLivedUserToken);
       const pages = await fetchUserPages(fbUser.longLivedUserToken);
@@ -43,7 +42,7 @@ SourceController.get("/new", async (req, res) => {
 
   return res.render("sources/new", {
     facebookUserPages,
-    facebookEnabled
+    facebookEnabled,
   });
 });
 
@@ -51,7 +50,7 @@ SourceController.post(
   "/new",
   body("url").isURL(),
   body("name").isString().optional(),
-  body("image").isURL().optional(),
+  oneOf([body("image").isURL().optional(), body("image").isEmpty()]),
   body("sourceType")
     .isString()
     .custom((input: string) => {
@@ -66,7 +65,7 @@ SourceController.post(
     }
 
     let imageUrl = req.body.image;
-    if (['null', 'undefined', null].includes(imageUrl)) {
+    if (["", "null", "undefined", null].includes(imageUrl)) {
       imageUrl = null;
     }
 
@@ -78,8 +77,9 @@ SourceController.post(
       userId: user.id,
     });
     syncSource.save();
+    res.flash("success", res.__("Source correctly saved"));
     return res.redirect("/sources");
-  }
+  },
 );
 
 SourceController.post(
@@ -88,7 +88,14 @@ SourceController.post(
   async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
+      errors.array().forEach((error) => {
+        console.debug(error);
+        res.flash(
+          "error",
+          res.__("You need to select at least one source to delete"),
+        );
+      });
+      return res.redirect("/sources");
     }
     let sourcesIds = req.body.sources;
     if (!Array.isArray(sourcesIds)) {
@@ -103,7 +110,7 @@ SourceController.post(
       const syncSource = await SyncSource.findOne({
         where: {
           id: sourceId,
-          userId: sessionUserId
+          userId: sessionUserId,
         },
       });
       if (!syncSource) {
@@ -111,8 +118,14 @@ SourceController.post(
       }
       syncSource.destroy();
     }
+
+    res.flash(
+      "success",
+      res.__n("%s sources successfully deleted", sourcesIds.length),
+    );
+
     return res.redirect("/sources");
-  }
+  },
 );
 
 export { SourceController };

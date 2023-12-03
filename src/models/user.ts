@@ -1,16 +1,24 @@
-import { Column, CreatedAt, DataType, HasMany, Model, Table, UpdatedAt } from "sequelize-typescript";
+import {
+  Column,
+  CreatedAt,
+  DataType,
+  HasMany,
+  Model,
+  Table,
+  UpdatedAt,
+} from "sequelize-typescript";
 import { MobilizonOAuthApplicationToken } from "./mobilizon_oauth_application.model.js";
 import { FacebookUser } from "./facebook_user.model.js";
 
 export interface IUser {
-    id: string;
-    email: string;
-    username: string;
-    name?: string;
-    avatar?: string | undefined;
+  id: string;
+  email: string;
+  username: string;
+  name?: string;
+  avatar?: string | undefined;
 }
 
-@Table({ tableName: 'users' })
+@Table({ tableName: "users" })
 export class User extends Model {
   @Column(DataType.STRING)
   declare email: string;
@@ -24,10 +32,9 @@ export class User extends Model {
   @UpdatedAt
   declare updatedAt: Date;
 
-  @HasMany(() => MobilizonOAuthApplicationToken, 'userId')
+  @HasMany(() => MobilizonOAuthApplicationToken, "userId")
   declare mobilizonOAuthApplicationTokens: MobilizonOAuthApplicationToken[];
 
-  @HasMany(() => FacebookUser, 'userId')
+  @HasMany(() => FacebookUser, "userId")
   declare facebookUsers: FacebookUser[];
-
 }

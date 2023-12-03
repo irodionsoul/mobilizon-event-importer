@@ -1,8 +1,8 @@
-'use strict';
+"use strict";
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up (queryInterface, Sequelize) {
+  async up(queryInterface, Sequelize) {
     /**
      * Add altering commands here.
      *
@@ -25,22 +25,23 @@ module.exports = {
         sourceType: Sequelize.DataTypes.STRING,
         createdAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         updatedAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         lastCrawledAt: {
           allowNull: true,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
-        lastCrawlErrorMessage:  {
+        lastCrawlErrorMessage: {
           allowNull: true,
-          type: Sequelize.DataTypes.STRING
+          type: Sequelize.DataTypes.STRING,
         },
         userId: {
           type: Sequelize.DataTypes.INTEGER,
+          onDelete: "CASCADE",
           references: {
             model: {
               tableName: "users",
@@ -58,6 +59,7 @@ module.exports = {
         },
         sourceId: {
           type: Sequelize.DataTypes.INTEGER,
+          onDelete: "CASCADE",
           references: {
             model: {
               tableName: "sync_sources",
@@ -67,6 +69,7 @@ module.exports = {
         },
         destinationId: {
           type: Sequelize.DataTypes.INTEGER,
+          onDelete: "CASCADE",
           references: {
             model: {
               tableName: "destinations",
@@ -77,19 +80,19 @@ module.exports = {
         refreshRate: Sequelize.DataTypes.STRING,
         createdAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         updatedAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         lastSyncedAt: {
           allowNull: true,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
-        lastSyncErrorMessage:  {
+        lastSyncErrorMessage: {
           allowNull: true,
-          type: Sequelize.DataTypes.STRING
+          type: Sequelize.DataTypes.STRING,
         },
       });
       await queryInterface.addIndex(
@@ -97,7 +100,7 @@ module.exports = {
         ["sourceId", "destinationId"],
         {
           unique: true,
-        }
+        },
       );
       await transaction.commit();
     } catch (err) {
@@ -106,7 +109,7 @@ module.exports = {
     }
   },
 
-  async down (queryInterface, Sequelize) {
+  async down(queryInterface, Sequelize) {
     /**
      * Add reverting commands here.
      *
@@ -122,5 +125,5 @@ module.exports = {
       await transaction.rollback();
       throw err;
     }
-  }
+  },
 };

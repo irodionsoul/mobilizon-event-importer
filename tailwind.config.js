@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['src/views/**/*.pug'],
+  content: ["src/views/**/*.pug"],
   theme: {
     extend: {
       colors: {
@@ -56,12 +56,9 @@ module.exports = {
           800: "#02090B",
           900: "#000000",
         },
-      }
+      },
     },
   },
-  plugins: [
-    require('@tailwindcss/forms'),
-    require('@tailwindcss/typography'),
-  ],
-  separator: '_',
-}
+  plugins: [require("@tailwindcss/forms"), require("@tailwindcss/typography")],
+  separator: "_",
+};

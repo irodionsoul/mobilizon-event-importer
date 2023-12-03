@@ -3,7 +3,7 @@ import {
   crawlResultIsCrawlOrganizerType,
 } from "../models/crawl_result.js";
 import { Destination } from "../models/destination.js";
-import { IEvent } from "../models/event.js";
+import { EventJoinOptions, IEvent } from "../models/event.js";
 import { SyncRelation, SyncRelationAction } from "../models/sync.js";
 import { crawlURL } from "./crawl.js";
 import { publishEvent, updatePublishedEvent } from "./publication.js";
@@ -17,18 +17,26 @@ export const performEventSync = async (sync: SyncRelation) => {
       result,
       sync.source.userId,
       sync.destinationId,
-      sync.id
+      sync.id,
     );
   }
-  if (!result.event) {
+  const eventToPublish = result.event;
+  if (!eventToPublish) {
     throw "Could not fetch event content";
   }
   const destination = await getDestination(sync.destinationId);
+
+  // If we don't want to set the origin to remote, reset external participation options to default
+  if (!sync.setParticipationToOrigin) {
+    eventToPublish.externalParticipationUrl = undefined;
+    eventToPublish.joinOptions = EventJoinOptions.FREE;
+  }
+
   return await doPublishEvent(
-    result.event,
+    eventToPublish,
     destination,
     sync.source.userId,
-    sync.id
+    sync.id,
   );
 };
 
@@ -36,16 +44,18 @@ export const performOrganizerSync = async (
   result: CrawlOrganizerResult,
   user_id: number,
   destinationId: number,
-  syncId: number
+  syncId: number,
 ) => {
   const destination = await getDestination(destinationId);
   const eventsToPublish = result.organizer.events;
   console.log(
-    `Going to publish ${eventsToPublish.length} events from organizer ${result.organizer.name} to destination ${destination.name}`
+    `Going to publish ${eventsToPublish.length} events from organizer ${result.organizer.name} to destination ${destination.name}`,
   );
-  eventsToPublish.forEach(async (eventResult) => {
-    return await doPublishEvent(eventResult, destination, user_id, syncId);
-  });
+  return Promise.all(
+    eventsToPublish.map(async (eventResult) => {
+      return await doPublishEvent(eventResult, destination, user_id, syncId);
+    }),
+  );
 };
 
 const getDestination = async (destinationId: number) => {
@@ -60,10 +70,11 @@ const doPublishEvent = async (
   sourceEvent: IEvent,
   destination: Destination,
   userId: number,
-  syncId: number
+  syncId: number,
 ) => {
   const previewRelationAction = await SyncRelationAction.findOne({
     where: {
+      syncRelationId: syncId,
       sourceUrl: sourceEvent.url,
     },
   });
@@ -80,13 +91,13 @@ const doPublishEvent = async (
     } else {
       // Looks like event changed, we need to update it
       console.debug(
-        "Event did change since last sync, let's update it publishing"
+        "Event did change since last sync, let's update it publishing",
       );
       const updatedEvent = await updatePublishedEvent(
         sourceEvent,
         previewRelationAction.publishedUrl,
         destination,
-        userId
+        userId,
       );
       if (updatedEvent) {
         previewRelationAction.contentHash = digest;
@@ -98,10 +109,16 @@ const doPublishEvent = async (
   // New event that we need to publish
   console.debug("New event to publish");
   const publishedEvent = await publishEvent(sourceEvent, destination, userId);
-  console.debug("Published event, saving into SyncRelationAction");
+  console.debug(
+    "Published event, saving into SyncRelationAction",
+    publishedEvent,
+  );
+  if (!publishedEvent) {
+    throw "Event not published";
+  }
   await SyncRelationAction.create({
     sourceUrl: sourceEvent.url,
-    publishedUrl: publishedEvent?.url,
+    publishedUrl: publishedEvent.url,
     contentHash: digest,
     syncRelationId: syncId,
   });

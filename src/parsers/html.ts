@@ -14,7 +14,7 @@ export function jsonLDBlocks(parsedHTML: CheerioAPI): Record<string, any>[] {
       } catch {
         console.error(`Failed parsing JSON-ld content`);
       }
-    }
+    },
   );
   return definitions;
 }

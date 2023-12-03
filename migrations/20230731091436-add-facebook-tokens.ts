@@ -28,14 +28,15 @@ module.exports = {
         longLivedUserToken: Sequelize.DataTypes.STRING,
         createdAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         updatedAt: {
           allowNull: false,
-          type: Sequelize.DATE
+          type: Sequelize.DATE,
         },
         userId: {
           type: Sequelize.DataTypes.INTEGER,
+          onDelete: "CASCADE",
           allowNull: false,
           references: {
             model: {
@@ -46,13 +47,9 @@ module.exports = {
         },
       });
 
-      await queryInterface.addIndex(
-        "fb_users",
-        ["fbId", "userId"],
-        {
-          unique: true,
-        }
-      );
+      await queryInterface.addIndex("fb_users", ["fbId", "userId"], {
+        unique: true,
+      });
       await transaction.commit();
     } catch (err) {
       await transaction.rollback();

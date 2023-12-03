@@ -1,4 +1,4 @@
-import { ApiException } from '../../types/exceptions.js'
+import { ApiException } from "../../types/exceptions.js";
 
 /**
  * Classe générique qui sert à créer des erreurs HTTP (ici 400 et 404)
@@ -11,7 +11,10 @@ import { ApiException } from '../../types/exceptions.js'
  * Ici `this.error = error` et `this.status = status`
  */
 class Exception implements ApiException {
-  constructor(readonly error: any, readonly status: number) {}
+  constructor(
+    readonly error: any,
+    readonly status: number,
+  ) {}
 }
 
 /**
@@ -22,7 +25,7 @@ export class NotFoundException extends Exception {
    * On appelle le `constructor` de la classe parente `Exception`
    */
   constructor(error: any) {
-    super(error, 404)
+    super(error, 404);
   }
 }
 
@@ -34,6 +37,6 @@ export class BadRequestException extends Exception {
    * On appelle le `constructor` de la classe parente `Exception`
    */
   constructor(error: any) {
-    super(error, 400)
+    super(error, 400);
   }
 }

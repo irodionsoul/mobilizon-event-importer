@@ -1,16 +1,20 @@
-import { EventAttendanceMode, EventJoinOptions, IEvent } from "../models/event.js";
+import {
+  EventAttendanceMode,
+  EventJoinOptions,
+  IEvent,
+} from "../models/event.js";
 import { EventStatus } from "../models/event.js";
 import { downloadURL } from "../utils/http.js";
 import { ImportResult, Importer } from "./importer.js";
 // @ts-ignore
 import { scrapeFbEvent } from "facebook-event-scraper";
-import linkifyStr from 'linkify-string';
+import linkifyStr from "linkify-string";
 
 export class Facebook implements Importer {
   async importEvent(url: string): Promise<ImportResult<IEvent>> {
     try {
       const eventData = await scrapeFbEvent(url);
-      console.debug('Found eventData from Facebook', eventData);
+      console.debug("Found eventData from Facebook", eventData);
       const startDate = new Date();
       startDate.setTime(eventData.startTimestamp * 1000);
       let endDate;
@@ -19,17 +23,20 @@ export class Facebook implements Importer {
         endDate.setTime(eventData.endTimestamp * 1000);
       }
 
-      const geom = eventData.location?.coordinates ? `${eventData.location.coordinates.longitude};${eventData.location.coordinates.latitude}` : null;
+      const geom = eventData.location?.coordinates
+        ? `${eventData.location.coordinates.longitude};${eventData.location.coordinates.latitude}`
+        : null;
 
       const result: IEvent = {
         name: eventData.name,
         description: this.htmlizeDescription(eventData.description),
-        image: eventData.photo ? (await this.directPhotoURL(eventData.photo?.url)) ?? "" : "",
+        image: eventData.photo
+          ? (await this.directPhotoURL(eventData.photo?.url)) ?? ""
+          : "",
         startDate,
         endDate,
         organizer: {
-          type:
-            eventData?.hosts[0].type === "User" ? "Person" : "Organization",
+          type: eventData?.hosts[0].type === "User" ? "Person" : "Organization",
           name: eventData?.hosts[0].name,
           url: eventData?.hosts[0].url,
         },
@@ -50,14 +57,14 @@ export class Facebook implements Importer {
             addressLocality: eventData.location?.city?.name ?? null,
             addressRegion: null,
             addressCountry: null,
-            streetAddress: eventData.location?.address
+            streetAddress: eventData.location?.address,
           },
-        }
+        };
       }
 
       if (eventData.ticketUrl) {
         result.joinOptions = EventJoinOptions.EXTERNAL;
-        result.externalParticipationUrl = eventData.ticketUrl
+        result.externalParticipationUrl = eventData.ticketUrl;
       }
 
       return {
@@ -82,7 +89,7 @@ export class Facebook implements Importer {
     ).text();
     // console.debug(photoHTML);
     const matches = photoHTML.match(
-      /"image":{"uri":"(.+)","width":.+,"height":.+},"accessibility_caption"/
+      /"image":{"uri":"(.+)","width":.+,"height":.+},"accessibility_caption"/,
     );
     if (matches) {
       return matches[1].replace(/\\\//g, "/");
