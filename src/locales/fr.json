@@ -94,5 +94,9 @@
   "Login to Mobilizon": "Se connecter à Mobilizon",
   "Legal Information": "Mentions légales",
   "Import the event to a destination": "Importer l'événement vers une destination",
-  "Import": "Importer"
+  "Import": "Importer",
+  "Organizer preview": "Aperçu de l'organisateur",
+  "Save as a new source": "Enregistrer en tant que nouvelle source",
+  "To setup a synchronisation between this source to your Mobilizon profile or group, connect to your account": "Pour mettre en place une synchronisation entre cette source et votre profil ou groupe Mobilizon, connectez-vous à votre compte",
+  "Connect to Mobilizon": "Se connecter à Mobilizon"
 }
