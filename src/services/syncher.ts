@@ -48,7 +48,7 @@ export const performOrganizerSync = async (
 ) => {
   const destination = await getDestination(destinationId);
   const eventsToPublish = result.organizer.events;
-  console.log(
+  console.info(
     `Going to publish ${eventsToPublish.length} events from organizer ${result.organizer.name} to destination ${destination.name}`,
   );
   return Promise.all(

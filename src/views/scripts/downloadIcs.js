@@ -1,12 +1,12 @@
 const downloadICS = (e) => {
-  console.log("Called downloadIcs with", e);
+  console.debug("Called downloadIcs with", e);
   const data = e.target.dataset.icsText;
   const filename = e.target.dataset.icsName;
   download(filename, data);
 };
 
 const download = (filename, text) => {
-  console.log("Called download with", filename, text);
+  console.debug("Called download with", filename, text);
   const element = document.createElement("a");
   element.setAttribute(
     "href",

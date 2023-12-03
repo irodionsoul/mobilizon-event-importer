@@ -159,7 +159,7 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
       return res.redirect("/");
     });
   } catch (error: any) {
-    console.log("Access Token Error", error.message);
+    console.error("Access Token Error", error.message);
     return res.status(500).json(error.output);
   }
 });

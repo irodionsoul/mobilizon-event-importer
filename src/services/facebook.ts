@@ -48,7 +48,7 @@ export async function getPageToken(pageId: string, userAccessToken: string) {
       `https://graph.facebook.com/${pageId}?fields=access_token&access_token=${userAccessToken}`,
     )
   ).json()) as { access_token: string };
-  console.log("Got page access token", pageAccessToken);
+  console.debug("Got page access token", pageAccessToken);
   return pageAccessToken;
 }
 

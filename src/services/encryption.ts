@@ -18,7 +18,7 @@ export const encrypt = (plainText: string, password: string) => {
     encrypted = Buffer.concat([encrypted, cipher.final()]);
     return { iv: iv.toString("hex"), encryptedText: encrypted.toString("hex") };
   } catch (error) {
-    console.log(error);
+    console.error(error);
   }
 };
 
@@ -41,6 +41,6 @@ export const decrypt = (
     const decryptedText = Buffer.concat([decrypted, decipher.final()]);
     return decryptedText.toString();
   } catch (error) {
-    console.log(error);
+    console.error(error);
   }
 };

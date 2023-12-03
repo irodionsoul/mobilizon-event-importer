@@ -33,8 +33,6 @@ const __filename = fileURLToPath(import.meta.url);
 
 const __dirname = path.dirname(__filename);
 
-console.log("locale dir", path.join(__dirname, "locales"));
-
 const i18n = new I18n({
   locales: ["en", "fr"],
   directory: path.join(__dirname, "locales"),
@@ -56,7 +54,6 @@ const app: Application = express();
 
 const facebookEnabled = Boolean(process.env.FB_ENABLED);
 
-console.log("static path", path.join(__dirname, "../"));
 app.use(express.static(path.join(__dirname, "../")));
 
 app.use(
@@ -243,4 +240,6 @@ app.use(ExceptionsHandler);
 /**
  * On demande à Express d'ecouter les requêtes sur le port défini dans la config
  */
-app.listen(config.PORT, () => console.log("Silence, ça tourne."));
+app.listen(config.PORT, () =>
+  console.info(`Server started on port #{config.port}`),
+);
