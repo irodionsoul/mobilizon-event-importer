@@ -244,5 +244,5 @@ app.use(ExceptionsHandler);
  * On demande à Express d'ecouter les requêtes sur le port défini dans la config
  */
 app.listen(config.PORT, () =>
-  console.info(`Server started on port #{config.port}`),
+  console.info(`Server started on port ${config.PORT}`),
 );
