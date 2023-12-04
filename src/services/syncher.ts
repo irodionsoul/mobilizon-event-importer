@@ -1,3 +1,4 @@
+import { Op } from "sequelize";
 import {
   CrawlOrganizerResult,
   crawlResultIsCrawlOrganizerType,
@@ -8,6 +9,43 @@ import { SyncRelation, SyncRelationAction } from "../models/sync.js";
 import { crawlURL } from "./crawl.js";
 import { publishEvent, updatePublishedEvent } from "./publication.js";
 import { createHash } from "node:crypto";
+
+export const performSync = async (sync: SyncRelation) => {
+  try {
+    await performEventSync(sync);
+    SyncRelation.update(
+      {
+        lastSyncedAt: new Date(),
+        lastSyncErrorMessage: null,
+      },
+      {
+        where: {
+          [Op.and]: {
+            sourceId: sync.sourceId,
+            destinationId: sync.destinationId,
+          },
+        },
+      },
+    );
+  } catch (e) {
+    console.error(e);
+    SyncRelation.update(
+      {
+        lastSyncedAt: new Date(),
+        // @ts-ignore
+        lastSyncErrorMessage: e.toString(),
+      },
+      {
+        where: {
+          [Op.and]: {
+            sourceId: sync.sourceId,
+            destinationId: sync.destinationId,
+          },
+        },
+      },
+    );
+  }
+};
 
 export const performEventSync = async (sync: SyncRelation) => {
   const url = sync.source.url;

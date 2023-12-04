@@ -8,6 +8,7 @@ import { crawlURL } from "../services/crawl.js";
 import { crawlResultIsCrawlOrganizerType } from "../models/crawl_result.js";
 import { EventJoinOptions } from "../models/event.js";
 import { publishEvent } from "../services/publication.js";
+import { performSync } from "../services/syncher.js";
 
 const SyncController = Router();
 
@@ -85,10 +86,35 @@ SyncController.post(
         refreshRate: req.body.refreshRate,
         setParticipationToOrigin: req.body.setParticipationToOrigin ?? false,
       });
-      await syncRelation.save();
+      const savedSyncRelation = await syncRelation.save();
+      // Perform initial sync
+      const syncRelationWithRelations = await SyncRelation.findByPk(
+        savedSyncRelation.id,
+        {
+          include: [Destination, SyncSource],
+        },
+      );
+      if (!syncRelationWithRelations) {
+        res.flash(
+          "error",
+          res.__("Error fetching sync relation we just saved"),
+        );
+        return res.status(500);
+      }
+      await performSync(syncRelationWithRelations);
+      res.flash(
+        "success",
+        res.__(
+          'Synchronisation successfully saved and initial synchronisation completed. Currently published upcoming events from "{{source}}" have been republished on "{{destination}}"',
+          {
+            source: source.name || source.url,
+            destination: destination.name || destination.targetUrl,
+          },
+        ),
+      );
     } catch (e) {
       if (e instanceof UniqueConstraintError) {
-        console.info("Unique constraint when creating a relation");
+        console.error("Unique constraint when creating a relation");
       } else {
         throw e;
       }

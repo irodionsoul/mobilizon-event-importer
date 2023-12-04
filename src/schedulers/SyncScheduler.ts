@@ -1,7 +1,7 @@
 import { Destination } from "../models/destination.js";
 import { SyncRelation, SyncSource } from "../models/sync.js";
 import { Op } from "sequelize";
-import { performEventSync } from "../services/syncher.js";
+import { performSync } from "../services/syncher.js";
 
 export class SyncScheduler {
   protected schedulerIntervalMs = 5 * 60 * 1000; // 5 min
@@ -61,40 +61,7 @@ export class SyncScheduler {
   }
 
   async handleSync(sync: SyncRelation) {
-    try {
-      await performEventSync(sync);
-      SyncRelation.update(
-        {
-          lastSyncedAt: new Date(),
-          lastSyncErrorMessage: null,
-        },
-        {
-          where: {
-            [Op.and]: {
-              sourceId: sync.sourceId,
-              destinationId: sync.destinationId,
-            },
-          },
-        },
-      );
-    } catch (e) {
-      console.error(e);
-      SyncRelation.update(
-        {
-          lastSyncedAt: new Date(),
-          // @ts-ignore
-          lastSyncErrorMessage: e.toString(),
-        },
-        {
-          where: {
-            [Op.and]: {
-              sourceId: sync.sourceId,
-              destinationId: sync.destinationId,
-            },
-          },
-        },
-      );
-    }
+    await performSync(sync);
   }
 
   static get Instance() {
