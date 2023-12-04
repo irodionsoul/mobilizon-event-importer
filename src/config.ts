@@ -14,4 +14,8 @@ export const config = {
   WEB_PORT: process.env.WEB_PORT || 443,
   ENCRYPTION_KEY: encryptionKey,
   SECRET: secret,
+  REFRESHMENT_PERIOD_HOURS: Math.max(
+    Number(process.env.REFRESHMENT_PERIOD_HOURS) || 2,
+    1,
+  ),
 };

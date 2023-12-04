@@ -2,9 +2,10 @@ import { Destination } from "../models/destination.js";
 import { SyncRelation, SyncSource } from "../models/sync.js";
 import { Op } from "sequelize";
 import { performSync } from "../services/syncher.js";
+import { config } from "../config.js";
 
 export class SyncScheduler {
-  protected schedulerIntervalMs = 5 * 60 * 1000; // 5 min
+  protected schedulerIntervalMs = 1 * 60 * 1000; // Check for new syncs to perform every 1 min
 
   private static instance: SyncScheduler;
 
@@ -51,7 +52,10 @@ export class SyncScheduler {
         lastSyncedAt: {
           [Op.or]: {
             [Op.eq]: null,
-            [Op.lt]: new Date(new Date().getTime() - 6 * 1000),
+            [Op.lt]: new Date(
+              new Date().getTime() -
+                config.REFRESHMENT_PERIOD_HOURS * 3600 * 1000,
+            ), // Less than REFRESHMENT_PERIOD_HOURS hours (defaults to 2, min to 1),
           },
         },
       },
