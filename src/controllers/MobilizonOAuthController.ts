@@ -39,7 +39,7 @@ MobilizonOAuthController.post("/apps", async (req, res) => {
         "error",
         res.__("Error while registering application at {{domain}}", { domain }),
       );
-      return res.redirect("/");
+      return req.session.save(() => res.redirect("/"));
     }
 
     application = new MobilizonOAuthApplication({
@@ -88,7 +88,7 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
       "error",
       res.__("Error while finding application matching this client ID"),
     );
-    return res.redirect("/");
+    return req.session.save(() => res.redirect("/"));
   }
 
   const code = req.query["code"];

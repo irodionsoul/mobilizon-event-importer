@@ -141,7 +141,7 @@ DestinationController.post(
           );
         }
       });
-      return res.redirect("/destinations/new");
+      req.session.save(() => res.redirect("/destinations/new"));
     }
 
     let destinationsStrings = req.body.destinations;

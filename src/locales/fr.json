@@ -100,5 +100,12 @@
   "To setup a synchronisation between this source to your Mobilizon profile or group, connect to your account": "Pour mettre en place une synchronisation entre cette source et votre profil ou groupe Mobilizon, connectez-vous à votre compte",
   "Connect to Mobilizon": "Se connecter à Mobilizon",
   "Export the event to .ics": "Exporter l'événement au format .ics",
-  "Export to ICS": "Exporter en ICS"
+  "Export to ICS": "Exporter en ICS",
+  "Synchronisation successfully saved and initial synchronisation completed. Currently published upcoming events from \"{{source}}\" have been republished on \"{{destination}}\"": "Synchronisation enregistrée avec succès et synchronisation initiale effectuée. Les événements futurs actuellement publiés depuis « {{source}} » ont été republiés sur « {{destination}} »",
+  "Error while finding given source or destination": "Erreur lors de la recherche d'une source ou d'une destination donnée",
+  "Error while submitting form": "Erreur lors de l'envoi du formulaire",
+  "Synchronisations successfully deleted": {
+    "one": "Synchronisation correctement supprimée",
+    "other": "Synchronisations correctement supprimées"
+  }
 }

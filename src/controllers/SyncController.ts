@@ -53,7 +53,8 @@ SyncController.post(
   async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
+      res.flash("error", res.__("Error while submitting form"));
+      req.session.save(() => res.redirect("/syncs"));
     }
     if (!req.session.user?.id) {
       return res.status(401).render("errors/401");
@@ -71,7 +72,11 @@ SyncController.post(
       },
     });
     if (!source || !destination) {
-      return res.status(403).json({ errors: errors.array() });
+      res.flash(
+        "error",
+        res.__("Error while finding given source or destination"),
+      );
+      return req.session.save(() => res.redirect("/syncs"));
     }
 
     console.debug(
@@ -119,7 +124,7 @@ SyncController.post(
         throw e;
       }
     }
-    return res.redirect("/");
+    req.session.save(() => res.redirect("/"));
   },
 );
 
@@ -133,7 +138,7 @@ SyncController.post(
         "error",
         res.__("You need to select at least one sync to delete"),
       );
-      return res.redirect("/");
+      return req.session.save(() => res.redirect("/"));
     }
     let syncIds = req.body.syncs;
     if (!Array.isArray(syncIds)) {
@@ -165,11 +170,19 @@ SyncController.post(
         },
       });
       if (!sync) {
-        return res.status(403);
+        res.flash(
+          "error",
+          res.__("Failed to delete synchronisation {{syncId}}", { syncId }),
+        );
+        return req.session.save(() => res.redirect("/"));
       }
-      sync.destroy();
+      await sync.destroy();
     }
-    return res.redirect("/");
+    res.flash(
+      "success",
+      res.__n("Synchronisations successfully deleted", syncIds.length),
+    );
+    req.session.save(() => res.redirect("/"));
   },
 );
 
@@ -197,7 +210,7 @@ SyncController.post(
           );
         }
       });
-      return res.redirect("/crawl");
+      req.session.save(() => res.redirect("/crawl"));
     }
     if (!req.session.user?.id) {
       return res.status(401).render("errors/401");
@@ -210,7 +223,7 @@ SyncController.post(
     });
     if (!destination) {
       res.flash("error", res.__("Unable to find the given destination"));
-      return res.redirect("/crawl");
+      return req.session.save(() => res.redirect("/crawl"));
     }
 
     const url = req.body.sourceURL;
@@ -223,12 +236,12 @@ SyncController.post(
     const result = await crawlURL(url);
     if (crawlResultIsCrawlOrganizerType(result)) {
       res.flash("error", res.__("URL should not link to an organizer page"));
-      return res.redirect("/crawl");
+      return req.session.save(() => res.redirect("/crawl"));
     }
     const eventToPublish = result.event;
     if (!eventToPublish) {
       res.flash("error", res.__("Event not found from URL"));
-      return res.redirect("/crawl");
+      return req.session.save(() => res.redirect("/crawl"));
     }
 
     // If we don't want to set the origin to remote, reset external participation options to default
@@ -245,10 +258,10 @@ SyncController.post(
 
     if (!publishedEvent) {
       res.flash("error", res.__("Unable to publish event"));
-      return res.redirect("/crawl");
+      return req.session.save(() => res.redirect("/crawl"));
     }
 
-    return res.redirect("/");
+    return req.session.save(() => res.redirect("/"));
   },
 );
 

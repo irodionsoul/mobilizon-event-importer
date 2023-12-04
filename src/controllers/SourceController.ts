@@ -82,7 +82,7 @@ SourceController.post(
     });
     syncSource.save();
     res.flash("success", res.__("Source correctly saved"));
-    return res.redirect("/sources");
+    return req.session.save(() => res.redirect("/sources"));
   },
 );
 
@@ -99,7 +99,7 @@ SourceController.post(
           res.__("You need to select at least one source to delete"),
         );
       });
-      return res.redirect("/sources");
+      return req.session.save(() => res.redirect("/sources"));
     }
     let sourcesIds = req.body.sources;
     if (!Array.isArray(sourcesIds)) {
@@ -128,7 +128,7 @@ SourceController.post(
       res.__n("%s sources successfully deleted", sourcesIds.length),
     );
 
-    return res.redirect("/sources");
+    return req.session.save(() => res.redirect("/sources"));
   },
 );
 

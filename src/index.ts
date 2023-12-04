@@ -58,10 +58,11 @@ app.use(express.static(path.join(__dirname, "../")));
 
 app.use(
   session({
-    resave: true,
+    resave: false,
     saveUninitialized: true,
     secret: config.SECRET,
     store: new FileStore({}),
+    cookie: { maxAge: 3600000, secure: false, httpOnly: true },
   }),
 );
 
