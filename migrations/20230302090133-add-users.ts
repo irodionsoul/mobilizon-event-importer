@@ -21,9 +21,9 @@ module.exports = {
         },
         name: {
           allowNull: true,
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
         },
-        email: Sequelize.DataTypes.STRING,
+        email: Sequelize.DataTypes.TEXT,
         createdAt: {
           allowNull: false,
           type: Sequelize.DATE,

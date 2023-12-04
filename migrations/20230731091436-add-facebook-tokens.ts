@@ -20,12 +20,12 @@ module.exports = {
           type: Sequelize.INTEGER,
         },
         fbId: {
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
           allowNull: false,
         },
-        name: Sequelize.DataTypes.STRING,
-        email: Sequelize.DataTypes.STRING,
-        longLivedUserToken: Sequelize.DataTypes.STRING,
+        name: Sequelize.DataTypes.TEXT,
+        email: Sequelize.DataTypes.TEXT,
+        longLivedUserToken: Sequelize.DataTypes.TEXT,
         createdAt: {
           allowNull: false,
           type: Sequelize.DATE,

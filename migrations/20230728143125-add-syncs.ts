@@ -19,9 +19,9 @@ module.exports = {
           primaryKey: true,
           type: Sequelize.INTEGER,
         },
-        url: Sequelize.DataTypes.STRING,
-        name: Sequelize.DataTypes.STRING,
-        image: Sequelize.DataTypes.STRING,
+        url: Sequelize.DataTypes.TEXT,
+        name: Sequelize.DataTypes.TEXT,
+        image: Sequelize.DataTypes.TEXT,
         sourceType: Sequelize.DataTypes.STRING,
         createdAt: {
           allowNull: false,
@@ -37,7 +37,7 @@ module.exports = {
         },
         lastCrawlErrorMessage: {
           allowNull: true,
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
         },
         userId: {
           type: Sequelize.DataTypes.INTEGER,
@@ -92,7 +92,7 @@ module.exports = {
         },
         lastSyncErrorMessage: {
           allowNull: true,
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
         },
       });
       await queryInterface.addIndex(

@@ -20,15 +20,15 @@ module.exports = {
           type: Sequelize.INTEGER,
         },
         targetUrl: {
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
           allowNull: false,
         },
         name: {
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
           allowNull: false,
         },
         imageUrl: {
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
           allowNull: true,
         },
         type: {

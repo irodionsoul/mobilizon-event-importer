@@ -21,11 +21,11 @@ module.exports = {
         },
         targetUrl: {
           allowNull: false,
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
         },
         name: {
           allowNull: false,
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
         },
         createdAt: {
           allowNull: false,
@@ -41,7 +41,7 @@ module.exports = {
         },
         lastSentErrorMessage: {
           allowNull: true,
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
         },
         events: {
           allowNull: false,
@@ -49,11 +49,11 @@ module.exports = {
         },
         encryptedToken: {
           allowNull: true,
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
         },
         encryptedTokenIV: {
           allowNull: true,
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
         },
         userId: {
           type: Sequelize.DataTypes.INTEGER,

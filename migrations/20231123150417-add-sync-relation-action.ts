@@ -20,15 +20,15 @@ module.exports = {
           type: Sequelize.INTEGER,
         },
         contentHash: {
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
           allowNull: false,
         },
         sourceUrl: {
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
           allowNull: false,
         },
         publishedUrl: {
-          type: Sequelize.DataTypes.STRING,
+          type: Sequelize.DataTypes.TEXT,
           allowNull: false,
         },
         createdAt: {
