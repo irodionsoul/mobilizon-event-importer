@@ -60,7 +60,7 @@ SourceController.post(
     .custom((input: string) => {
       return input in SOURCE_TYPES;
     }),
-  (req, res) => {
+  async (req, res) => {
     const errors = validationResult(req);
     const user = req.session.user;
     if (!user) return res.status(401);
@@ -80,7 +80,7 @@ SourceController.post(
       image: imageUrl,
       userId: user.id,
     });
-    syncSource.save();
+    await syncSource.save();
     res.flash("success", res.__("Source correctly saved"));
     return req.session.save(() => res.redirect("/sources"));
   },

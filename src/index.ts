@@ -44,6 +44,7 @@ declare module "express-session" {
   interface SessionData {
     user: IUser;
     fbUser: FacebookUserSession;
+    federatedIdentity?: string;
   }
 }
 

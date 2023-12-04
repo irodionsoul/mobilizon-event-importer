@@ -19,6 +19,8 @@ MobilizonOAuthController.post("/apps", async (req, res) => {
   const federatedIdentity = req.body.federated_identity as string;
   const domain = federatedIdentity.split("@")[1];
 
+  req.session.federatedIdentity = federatedIdentity;
+
   let application = await MobilizonOAuthApplication.findOne({
     where: {
       hostname: domain,
@@ -50,7 +52,7 @@ MobilizonOAuthController.post("/apps", async (req, res) => {
       hostname: domain,
     });
 
-    application.save();
+    await application.save();
   }
 
   const config = {
@@ -126,6 +128,8 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
       token_type: "bearer";
     };
     console.debug("auth token data", data);
+    const federatedIdentity = req.session.federatedIdentity;
+    console.debug("Using federatedIdentity from session", federatedIdentity);
     const authToken = new MobilizonOAuthApplicationToken({
       accessToken: data["access_token"],
       accessTokenExpiresIn: data["expires_in"],
@@ -133,8 +137,9 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
       refreshTokenExpiresIn: data["refresh_token_expires_in"],
       scopes: data["scope"],
       appId: application.id,
+      federatedIdentity: federatedIdentity ?? null,
     });
-    authToken.save();
+    await authToken.save();
     const user = await userInfo(application.hostname, authToken);
 
     let dbUser = await User.findOne({
@@ -157,8 +162,7 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
       },
     });
     // attribute the new token to our user
-    authToken.update({ userId: dbUser.id });
-    authToken.save();
+    await authToken.update({ userId: dbUser.id });
 
     req.session.regenerate(function (err) {
       req.session.user = {
