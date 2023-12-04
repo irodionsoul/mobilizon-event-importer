@@ -96,7 +96,12 @@ CrawlController.post("/", body("url").isURL(), async (req, res) => {
     });
   }
 
-  return res.render("crawl/event", { event, destinations, ics });
+  return res.render("crawl/event", {
+    originUrl: result.originUrl,
+    event,
+    destinations,
+    ics,
+  });
 });
 
 export { CrawlController };

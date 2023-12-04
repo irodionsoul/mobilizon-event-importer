@@ -56,7 +56,7 @@ block content
           each tag in event.tags
             li= tag
   .my-6
-    if user && destinations && destinations.length > 0
+    if user && originUrl && destinations && destinations.length > 0
       form.my-6.px-3(method="POST", action="/syncs/import")
         h2.text-3xl #{ __('Import the event to a destination') }
         .flex.flex-wrap.gap-2

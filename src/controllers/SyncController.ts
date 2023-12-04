@@ -171,7 +171,7 @@ SyncController.post(
           );
         }
       });
-      return res.status(400).render("crawl");
+      return res.redirect("/crawl");
     }
     if (!req.session.user?.id) {
       return res.status(401).render("errors/401");
@@ -184,7 +184,7 @@ SyncController.post(
     });
     if (!destination) {
       res.flash("error", res.__("Unable to find the given destination"));
-      return res.status(400).render("crawl");
+      return res.redirect("/crawl");
     }
 
     const url = req.body.sourceURL;
@@ -197,12 +197,12 @@ SyncController.post(
     const result = await crawlURL(url);
     if (crawlResultIsCrawlOrganizerType(result)) {
       res.flash("error", res.__("URL should not link to an organizer page"));
-      return res.status(400).render("crawl");
+      return res.redirect("/crawl");
     }
     const eventToPublish = result.event;
     if (!eventToPublish) {
       res.flash("error", res.__("Event not found from URL"));
-      return res.status(400).render("crawl");
+      return res.redirect("/crawl");
     }
 
     // If we don't want to set the origin to remote, reset external participation options to default
@@ -219,7 +219,7 @@ SyncController.post(
 
     if (!publishedEvent) {
       res.flash("error", res.__("Unable to publish event"));
-      return res.status(400).render("crawl");
+      return res.redirect("/crawl");
     }
 
     return res.redirect("/");
