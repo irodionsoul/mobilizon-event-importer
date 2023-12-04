@@ -4,21 +4,20 @@
     "password": null,
     "database": "import_mbz_dev",
     "storage": "db/import_mbz_dev.db",
-    "dialect": "sqlite",
-    "logging": true
+    "dialect": "sqlite"
   },
   "test": {
     "username": "root",
     "password": null,
     "database": "import_mbz_test",
-    "host": "127.0.0.1",
-    "dialect": "pgsql"
+    "storage": "db/import_mbz_test.db",
+    "dialect": "sqlite"
   },
   "production": {
     "username": "root",
     "password": null,
     "database": "import_mbz",
     "host": "127.0.0.1",
-    "dialect": "pgsql"
+    "dialect": "postgres"
   }
 }

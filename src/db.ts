@@ -11,12 +11,16 @@ import {
 } from "./models/index.js";
 import { User } from "./models/user.js";
 
+import configs from '../config/config.json' assert { type: "json" };
+
+const environment = process.env.NODE_ENV || 'development';
+
+// @ts-expect-error
+const config = configs[environment];
+
 export const sequelize = new Sequelize({
-  database: "import_mbz_dev",
-  dialect: "sqlite",
-  username: "root",
-  password: "",
-  storage: "db/import_mbz_dev.db",
+  ...config,
+  logging: environment === 'development' ? console.log() : false,
   models: [
     Destination,
     FacebookUser,
