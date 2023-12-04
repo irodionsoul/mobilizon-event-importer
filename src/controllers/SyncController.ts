@@ -54,7 +54,7 @@ SyncController.post(
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       res.flash("error", res.__("Error while submitting form"));
-      req.session.save(() => res.redirect("/syncs"));
+      return req.session.save(() => res.redirect("/syncs"));
     }
     if (!req.session.user?.id) {
       return res.status(401).render("errors/401");
@@ -124,7 +124,7 @@ SyncController.post(
         throw e;
       }
     }
-    req.session.save(() => res.redirect("/"));
+    return req.session.save(() => res.redirect("/"));
   },
 );
 
@@ -182,7 +182,7 @@ SyncController.post(
       "success",
       res.__n("Synchronisations successfully deleted", syncIds.length),
     );
-    req.session.save(() => res.redirect("/"));
+    return req.session.save(() => res.redirect("/"));
   },
 );
 
@@ -210,7 +210,7 @@ SyncController.post(
           );
         }
       });
-      req.session.save(() => res.redirect("/crawl"));
+      return req.session.save(() => res.redirect("/crawl"));
     }
     if (!req.session.user?.id) {
       return res.status(401).render("errors/401");

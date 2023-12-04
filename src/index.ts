@@ -217,7 +217,7 @@ app.get("/logout", async (req: Request, res: Response, next: NextFunction) => {
     // guard against forms of session fixation
     req.session.regenerate(function (err) {
       if (err) next(err);
-      res.redirect("/");
+      return res.redirect("/");
     });
   });
 });

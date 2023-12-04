@@ -73,7 +73,7 @@ MobilizonOAuthController.post("/apps", async (req, res) => {
     scope: application.scopes,
     state: "hello",
   });
-  res.redirect(authorizationUri);
+  return res.redirect(authorizationUri);
 });
 
 MobilizonOAuthController.get("/callback", async (req, res) => {

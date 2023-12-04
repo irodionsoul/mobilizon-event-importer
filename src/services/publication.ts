@@ -170,7 +170,7 @@ async function getMobilizonTokens(userId: number) {
     },
     order: [["createdAt", "DESC"]],
     limit: 1,
-    group: "federatedIdentity",
+    group: ["federatedIdentity", "MobilizonOAuthApplicationToken.id", "app.id"],
     include: MobilizonOAuthApplication,
   });
 }

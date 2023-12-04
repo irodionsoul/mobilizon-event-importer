@@ -48,7 +48,7 @@ DestinationController.get("/new", async (req, res) => {
     },
     order: [["createdAt", "DESC"]],
     limit: 1,
-    group: "federatedIdentity",
+    group: ["federatedIdentity", "MobilizonOAuthApplicationToken.id", "app.id"],
     include: MobilizonOAuthApplication,
   });
   if (!mobilizonOAuthAppToken) {
@@ -141,7 +141,7 @@ DestinationController.post(
           );
         }
       });
-      req.session.save(() => res.redirect("/destinations/new"));
+      return req.session.save(() => res.redirect("/destinations/new"));
     }
 
     let destinationsStrings = req.body.destinations;
@@ -234,19 +234,21 @@ const convertDestinations = (
   name: string;
   imageUrl: string | null;
 }[] => {
-  return destinations.map((destinationstring) => {
-    const destinationsParams = new URLSearchParams(destinationstring);
-    const destinationType = destinationsParams.get(
-      "destinationType",
-    ) as DESTINATION_TYPES;
-    const url = destinationsParams.get("url") as string;
-    const name = destinationsParams.get("name") as string;
-    let imageUrl = destinationsParams.get("imageUrl") ?? null;
-    if (["null", "undefined", null].includes(imageUrl)) {
-      imageUrl = null;
-    }
-    return { type: destinationType, targetUrl: url, name, imageUrl };
-  });
+  return destinations
+    .map((destinationstring) => {
+      const destinationsParams = new URLSearchParams(destinationstring);
+      const destinationType = destinationsParams.get(
+        "destinationType",
+      ) as DESTINATION_TYPES;
+      const url = destinationsParams.get("url") as string;
+      const name = destinationsParams.get("name") as string;
+      let imageUrl = destinationsParams.get("imageUrl") ?? null;
+      if (["null", "undefined", null].includes(imageUrl)) {
+        imageUrl = null;
+      }
+      return { type: destinationType, targetUrl: url, name, imageUrl };
+    })
+    .filter(({ type, targetUrl, name }) => type && targetUrl && name);
 };
 
 export { DestinationController };

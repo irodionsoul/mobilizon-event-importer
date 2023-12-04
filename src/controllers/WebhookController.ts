@@ -107,7 +107,7 @@ WebhookController.post(
       res.__("Webhook successfully saved as new destination"),
     );
 
-    res.redirect("/destinations");
+    return res.redirect("/destinations");
   },
 );
 

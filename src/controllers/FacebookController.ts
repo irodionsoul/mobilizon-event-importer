@@ -18,7 +18,7 @@ const appSecret = process.env.FB_APP_SECRET;
 const configId = process.env.FB_CONFIG_ID;
 
 FacebookController.get("/login", async (req, res) => {
-  res.redirect(
+  return res.redirect(
     302,
     `https://www.facebook.com/v17.0/dialog/oauth?client_id=${appId}&redirect_uri=${endpointUrl(
       req,
