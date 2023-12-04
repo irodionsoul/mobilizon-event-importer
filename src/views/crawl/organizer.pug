@@ -28,12 +28,12 @@ block content
             p
               if sameDay(event.startDate, event.endDate)
                 span
-                | #{ __('On {{day}} from {{startTime}} to {{endTime}}', {day: dayFormat(event.startDate), startTime: timeFormat(event.startDate), endTime: timeFormat(event.endDate)}) }
+                | #{ __('On {{day}} from {{startTime}} to {{endTime}}', {day: dayFormat(event.startDate, locale), startTime: timeFormat(event.startDate, locale), endTime: timeFormat(event.endDate, locale)}) }
               else if event.endDate
                 span
-                | !{ __('From {{{startDate}}} to {{{endDate}}}', { startDate: `<time datetime="${event.startDate.toISOString()}">${dateFormat(event.startDate)}</time>`, endDate: `<time datetime="${event.endDate.toISOString()}">${dateFormat(event.endDate)}</time>` }) }
+                | !{ __('From {{{startDate}}} to {{{endDate}}}', { startDate: `<time datetime="${event.startDate.toISOString()}">${dateFormat(event.startDate, locale)}</time>`, endDate: `<time datetime="${event.endDate.toISOString()}">${dateFormat(event.endDate, locale)}</time>` }) }
               else
-                time= dateFormat(event.startDate)
+                time= dateFormat(event.startDate, locale)
             if event.location
               address
                 if event.location.name

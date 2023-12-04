@@ -82,9 +82,31 @@ app.use(
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json());
 
-app.locals.dateFormat = (text: string): string | null => {
+app.use(i18n.init);
+app.use(function (req: Request, res: Response, next: NextFunction) {
+  // express helper for natively supported engines
+  // @ts-ignore
+  res.locals.__ = res.__ = function () {
+    // @ts-ignore
+    return i18n.__.apply(req, arguments);
+  };
+
+  res.locals.locale = i18n.getLocale(req);
+
+  next();
+});
+
+app.use(function (req: Request, res: Response, next: NextFunction) {
+  res.locals.templatedTitle = function () {
+    // @ts-ignore
+    return `${res.__(...arguments)} - ${res.__("Mobilizon importer service")}`;
+  };
+  next();
+});
+
+app.locals.dateFormat = (text: string, locale = "en"): string | null => {
   try {
-    return Intl.DateTimeFormat(undefined, {
+    return Intl.DateTimeFormat(locale, {
       hour: "numeric",
       minute: "numeric",
       year: "numeric",
@@ -96,9 +118,9 @@ app.locals.dateFormat = (text: string): string | null => {
   }
 };
 
-app.locals.timeFormat = (text: string): string | null => {
+app.locals.timeFormat = (text: string, locale = "en"): string | null => {
   try {
-    return Intl.DateTimeFormat(undefined, {
+    return Intl.DateTimeFormat(locale, {
       hour: "numeric",
       minute: "numeric",
     }).format(new Date(text));
@@ -107,9 +129,9 @@ app.locals.timeFormat = (text: string): string | null => {
   }
 };
 
-app.locals.dayFormat = (text: string): string | null => {
+app.locals.dayFormat = (text: string, locale = "en"): string | null => {
   try {
-    return Intl.DateTimeFormat(undefined, {
+    return Intl.DateTimeFormat(locale, {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -134,26 +156,6 @@ app.locals.clip = (text: string, length = 140): string => {
 };
 
 app.locals.facebookEnabled = facebookEnabled;
-
-app.use(i18n.init);
-app.use(function (req: Request, res: Response, next: NextFunction) {
-  // express helper for natively supported engines
-  // @ts-ignore
-  res.locals.__ = res.__ = function () {
-    // @ts-ignore
-    return i18n.__.apply(req, arguments);
-  };
-
-  next();
-});
-
-app.use(function (req: Request, res: Response, next: NextFunction) {
-  res.locals.templatedTitle = function () {
-    // @ts-ignore
-    return `${res.__(...arguments)} - ${res.__("Mobilizon importer service")}`;
-  };
-  next();
-});
 
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "pug");

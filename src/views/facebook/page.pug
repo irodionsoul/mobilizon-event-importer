@@ -35,18 +35,18 @@ block content
                 if sameDay(event.start_time, event.end_time)
                   span
                   | Le
-                  span= dayFormat(event.start_time)
+                  span= dayFormat(event.start_time, locale)
                   |
                   | de
-                  span= timeFormat(event.start_time)
+                  span= timeFormat(event.start_time, locale)
                   |
                   | à
-                  span= timeFormat(event.end_time)
+                  span= timeFormat(event.end_time, locale)
                 else
-                  time= dateFormat(event.start_time)
+                  time= dateFormat(event.start_time, locale)
                   span 
                   | au
-                  time= dateFormat(event.end_time)
+                  time= dateFormat(event.end_time, locale)
             if event.place
               p
                 address
