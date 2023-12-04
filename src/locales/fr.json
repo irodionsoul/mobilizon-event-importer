@@ -98,5 +98,7 @@
   "Organizer preview": "Aperçu de l'organisateur",
   "Save as a new source": "Enregistrer en tant que nouvelle source",
   "To setup a synchronisation between this source to your Mobilizon profile or group, connect to your account": "Pour mettre en place une synchronisation entre cette source et votre profil ou groupe Mobilizon, connectez-vous à votre compte",
-  "Connect to Mobilizon": "Se connecter à Mobilizon"
+  "Connect to Mobilizon": "Se connecter à Mobilizon",
+  "Export the event to .ics": "Exporter l'événement au format .ics",
+  "Export to ICS": "Exporter en ICS"
 }
