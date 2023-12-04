@@ -102,6 +102,11 @@ WebhookController.post(
 
     await destination.save();
 
+    res.flash(
+      "success",
+      res.__("Webhook successfully saved as new destination"),
+    );
+
     res.redirect("/destinations");
   },
 );

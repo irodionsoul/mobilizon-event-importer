@@ -107,5 +107,8 @@
   "Synchronisations successfully deleted": {
     "one": "Synchronisation correctement supprimée",
     "other": "Synchronisations correctement supprimées"
-  }
+  },
+  "Successfully connected to Mobilizon": "Connecté avec succès à Mobilizon",
+  "Webhook successfully saved as new destination": "Lien de rappel sauvegardé avec succès en tant que nouvelle destination",
+  "To import this event to your Mobilizon profile or group, connect to your account": "Pour importer cet événement dans votre profil ou groupe Mobilizon, connectez-vous à votre compte"
 }

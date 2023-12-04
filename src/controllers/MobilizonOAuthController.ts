@@ -167,6 +167,7 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
       username: user.defaultActor.preferredUsername,
       avatar: user.defaultActor?.avatar?.url,
     };
+    res.flash("success", res.__("Successfully connected to Mobilizon"));
     req.session.save((err) => {
       return res.redirect("/");
     });
