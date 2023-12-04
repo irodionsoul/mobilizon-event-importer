@@ -84,7 +84,7 @@ app.use(bodyParser.json());
 
 app.locals.dateFormat = (text: string): string | null => {
   try {
-    return Intl.DateTimeFormat("default", {
+    return Intl.DateTimeFormat(undefined, {
       hour: "numeric",
       minute: "numeric",
       year: "numeric",
@@ -98,7 +98,7 @@ app.locals.dateFormat = (text: string): string | null => {
 
 app.locals.timeFormat = (text: string): string | null => {
   try {
-    return Intl.DateTimeFormat("default", {
+    return Intl.DateTimeFormat(undefined, {
       hour: "numeric",
       minute: "numeric",
     }).format(new Date(text));
@@ -109,7 +109,7 @@ app.locals.timeFormat = (text: string): string | null => {
 
 app.locals.dayFormat = (text: string): string | null => {
   try {
-    return Intl.DateTimeFormat("default", {
+    return Intl.DateTimeFormat(undefined, {
       year: "numeric",
       month: "long",
       day: "numeric",
