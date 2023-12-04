@@ -187,7 +187,7 @@ DestinationController.post(
           res.__("You need to select at least one destination to delete"),
         );
       });
-      return res.redirect("/destinations");
+      return req.session.save(() => res.redirect("/destinations"));
     }
     let destinationsIds = req.body.destinations;
     if (!Array.isArray(destinationsIds)) {
@@ -222,7 +222,7 @@ DestinationController.post(
 
       destination.destroy();
     }
-    return res.redirect("/destinations");
+    return req.session.save(() => res.redirect("/destinations"));
   },
 );
 
