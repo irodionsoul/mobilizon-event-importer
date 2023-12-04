@@ -23,7 +23,9 @@ const DestinationController = Router();
 DestinationController.use(checkLogin());
 
 DestinationController.get("/", async (req, res) => {
-  if (!req.session.user?.id) return;
+  if (!req.session.user?.id) {
+    return res.status(401).render("errors/401");
+  }
   const destinations = await Destination.findAll({
     where: {
       userId: req.session.user.id,
@@ -36,7 +38,9 @@ DestinationController.get("/", async (req, res) => {
 
 DestinationController.get("/new", async (req, res) => {
   const user = req.session.user;
-  if (!user) return;
+  if (!user) {
+    return res.status(401).render("errors/401");
+  }
   console.debug("DestinationController new", user);
   const mobilizonOAuthAppToken = await MobilizonOAuthApplicationToken.findOne({
     where: {

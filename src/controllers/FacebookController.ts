@@ -27,7 +27,9 @@ FacebookController.get("/login", async (req, res) => {
 });
 
 FacebookController.get("/login-callback", async (req, res) => {
-  if (!req.session.user?.id) return;
+  if (!req.session.user?.id) {
+    return res.status(401).render("errors/401");
+  }
   const code = req.query.code;
   // const state = req.query.state;
   console.debug("Got access code", code);

@@ -10,7 +10,9 @@ const SourceController = Router();
 SourceController.use(checkLogin());
 
 SourceController.get("/", async (req, res) => {
-  if (!req.session.user?.id) return;
+  if (!req.session.user?.id) {
+    return res.status(401).render("errors/401");
+  }
   const sources = await SyncSource.findAll({
     where: {
       userId: req.session.user.id,
@@ -22,7 +24,9 @@ SourceController.get("/", async (req, res) => {
 });
 
 SourceController.get("/new", async (req, res) => {
-  if (!req.session.user?.id) return;
+  if (!req.session.user?.id) {
+    return res.status(401).render("errors/401");
+  }
   const user = req.session.user;
   const facebookUserPages = [];
   const facebookEnabled = Boolean(process.env.FB_ENABLED);

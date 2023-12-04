@@ -17,7 +17,8 @@ CrawlController.get("/", (req, res) => {
 CrawlController.post("/", body("url").isURL(), async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).json({ errors: errors.array() });
+    res.flash("error", res.__("No URL given to crawl"));
+    return res.render("crawl");
   }
 
   const url = req.body.url;
