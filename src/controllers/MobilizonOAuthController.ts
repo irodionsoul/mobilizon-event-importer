@@ -148,7 +148,7 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
         name: user.defaultActor.name,
         sourceType: "mobilizon",
       });
-      dbUser.save();
+      dbUser = await dbUser.save();
     }
     // Remove all older tokens for this user
     await MobilizonOAuthApplicationToken.destroy({
@@ -160,16 +160,19 @@ MobilizonOAuthController.get("/callback", async (req, res) => {
     authToken.update({ userId: dbUser.id });
     authToken.save();
 
-    req.session.user = {
-      id: dbUser.id,
-      email: user.email,
-      name: user.defaultActor.name,
-      username: user.defaultActor.preferredUsername,
-      avatar: user.defaultActor?.avatar?.url,
-    };
-    res.flash("success", res.__("Successfully connected to Mobilizon"));
-    req.session.save((err) => {
-      return res.redirect("/");
+    req.session.regenerate(function (err) {
+      req.session.user = {
+        // @ts-expect-error
+        id: dbUser.id,
+        email: user.email,
+        name: user.defaultActor.name,
+        username: user.defaultActor.preferredUsername,
+        avatar: user.defaultActor?.avatar?.url,
+      };
+      res.flash("success", res.__("Successfully connected to Mobilizon"));
+      req.session.save((err) => {
+        return res.redirect("/");
+      });
     });
   } catch (error: any) {
     console.error("Access Token Error", error.message);
