@@ -34,7 +34,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const i18n = new I18n({
-  locales: ["en", "fr"],
+  locales: ["en", "fr", "el"],
   directory: path.join(__dirname, "locales"),
 });
 
@@ -228,6 +228,7 @@ app.get("/about", (req, res) => {
 
 /**
  * Pour toutes les autres routes non définies, on retourne une erreur
+ * Return an error for all non-defined routes
  */
 app.all("*", UnknownRoutesHandler);
 

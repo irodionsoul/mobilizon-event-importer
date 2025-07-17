@@ -1,7 +1,7 @@
 {
   "name": "import-mobilizon",
   "version": "1.0.0",
-  "description": "",
+  "description": "Import event data from various sources",
   "main": "dist/src/index.js",
   "scripts": {
     "dev": "cp -r src/views dist/src && cp -r public/* dist/ && cp -r src/locales dist/src && nodemon --ignore 'src/*' --ignore 'sessions'",
