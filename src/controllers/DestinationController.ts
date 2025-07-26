@@ -78,6 +78,7 @@ DestinationController.get("/new", async (req, res) => {
       profiles = profileResult.actors;
     }
   } catch (e) {
+    console.error("DestinationController new", e);
     res.flash(
       "error",
       res.__(

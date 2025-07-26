@@ -1,7 +1,7 @@
 export interface IActor {
   id: string;
   avatar: {
-    id: string;
+    uuid: string;
     url: string;
   };
   type: string;
