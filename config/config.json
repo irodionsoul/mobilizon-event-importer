@@ -17,7 +17,7 @@
     "username": "root",
     "password": null,
     "database": "import_mbz",
-    "host": "127.0.0.1",
-    "dialect": "postgres"
+    "storage": "/db/import_mbz.db",
+    "dialect": "sqlite"
   }
 }
