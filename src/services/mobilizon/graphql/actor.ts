@@ -4,7 +4,7 @@ export const ACTOR_FRAGMENT = gql`
   fragment ActorFragment on Actor {
     id
     avatar {
-      id
+      uuid
       url
       __typename
     }

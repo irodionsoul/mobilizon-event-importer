@@ -1,11 +1,16 @@
 {
   "name": "import-mobilizon",
+<<<<<<< HEAD
   "version": "1.0.0",
   "description": "Import event data from various sources",
+=======
+  "version": "1.1.0",
+  "description": "",
+>>>>>>> 7ce3de326f0d3fba1e09c717e050a6b3a12792f2
   "main": "dist/src/index.js",
   "scripts": {
     "dev": "cp -r src/views dist/src && cp -r public/* dist/ && cp -r src/locales dist/src && nodemon --ignore 'src/*' --ignore 'sessions'",
-    "build": "tsc",
+    "build": "tsc && tailwindcss -i src/input.css -c tailwind.config.js -o dist/output.css && copyfiles \"src/views/**/*\" dist",
     "build:watch": "tsc -w",
     "start": "node dist/src/index.js"
   },
@@ -24,9 +29,13 @@
     "@types/session-file-store": "^1.2.2",
     "@types/simple-oauth2": "^5.0.2",
     "@types/validator": "^13.11",
+    "copyfiles": "^2.4.1",
     "nodemon": "^3.0",
     "prettier": "^3.1.0",
+<<<<<<< HEAD
     "sequelize-cli": "^6.6.3",
+=======
+>>>>>>> 7ce3de326f0d3fba1e09c717e050a6b3a12792f2
     "tailwindcss": "^3.2",
     "ts-node": "^10.9.1",
     "tsconfig-paths": "^4.2",
@@ -62,6 +71,7 @@
     "pug": "^3.0.2",
     "reflect-metadata": "^0.1.13",
     "sanitize-html": "^2.11.0",
+    "sequelize-cli": "^6.6.0",
     "sequelize": "^6.29",
     "sequelize-typescript": "^2.1.5",
     "session-file-store": "^1.5.0",

@@ -22,20 +22,6 @@ export const memberships = gql`
           }
           parent {
             ...ActorFragment
-            organizedEvents {
-              elements {
-                id
-                title
-                picture {
-                  id
-                  url
-                  __typename
-                }
-                __typename
-              }
-              total
-              __typename
-            }
             __typename
           }
           invitedBy {
@@ -98,7 +84,7 @@ const FULL_EVENT_FRAGMENT = gql`
     language
     category
     picture {
-      id
+      uuid
       url
       name
       metadata {
@@ -139,7 +125,7 @@ const FULL_EVENT_FRAGMENT = gql`
       status
       language
       picture {
-        id
+        uuid
         url
         name
         metadata {
