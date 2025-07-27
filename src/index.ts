@@ -34,7 +34,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const i18n = new I18n({
-  locales: ["en", "fr"],
+  locales: ["en", "fr", "el"],
   directory: path.join(__dirname, "locales"),
 });
 
@@ -54,6 +54,7 @@ declare module "express-session" {
 const app: Application = express();
 
 const facebookEnabled = Boolean(process.env.FB_ENABLED);
+const sessionDir = process.env.SESSION_DIR;
 
 app.use(express.static(path.join(__dirname, "../")));
 
@@ -62,8 +63,8 @@ app.use(
     resave: false,
     saveUninitialized: true,
     secret: config.SECRET,
-    store: new FileStore({}),
-    cookie: { maxAge: 3600000, secure: false, httpOnly: true },
+    store: new FileStore({path: sessionDir}),
+    cookie: { maxAge: 3600000, secure: true, httpOnly: true },
   }),
 );
 
@@ -228,6 +229,7 @@ app.get("/about", (req, res) => {
 
 /**
  * Pour toutes les autres routes non définies, on retourne une erreur
+ * Return an error for all non-defined routes
  */
 app.all("*", UnknownRoutesHandler);
 
