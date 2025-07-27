@@ -54,6 +54,7 @@ declare module "express-session" {
 const app: Application = express();
 
 const facebookEnabled = Boolean(process.env.FB_ENABLED);
+const sessionDir = process.env.SESSION_DIR;
 
 app.use(express.static(path.join(__dirname, "../")));
 
@@ -62,8 +63,8 @@ app.use(
     resave: false,
     saveUninitialized: true,
     secret: config.SECRET,
-    store: new FileStore({}),
-    cookie: { maxAge: 3600000, secure: false, httpOnly: true },
+    store: new FileStore({path: sessionDir}),
+    cookie: { maxAge: 3600000, secure: true, httpOnly: true },
   }),
 );
 
